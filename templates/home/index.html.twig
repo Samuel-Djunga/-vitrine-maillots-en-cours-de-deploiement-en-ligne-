@@ -1,0 +1,1782 @@
+{# templates/home/index.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}VITRINE-MAILLOTS — Maillots Officiels Champions League{% endblock %}
+
+{% block stylesheets %}
+<style>
+/* ============================================================
+   HERO SECTION
+============================================================ */
+.hero-section {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #07090d;
+    padding: 0 0 2.5rem;
+}
+
+/* Canvas pour les particules */
+#heroCanvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Terrain de football */
+.pitch-wrapper {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1;
+}
+.football-pitch {
+    width: 100vw;
+    height: 100%;
+    position: relative;
+    background:
+        linear-gradient(
+            to bottom,
+            #1c8030 0%, #1f8d35 8.33%, #1c8030 8.33%, #1c8030 16.66%,
+            #1f8d35 16.66%, #1f8d35 25%, #1c8030 25%, #1c8030 33.33%,
+            #1f8d35 33.33%, #1f8d35 41.66%, #1c8030 41.66%, #1c8030 50%,
+            #1f8d35 50%, #1f8d35 58.33%, #1c8030 58.33%, #1c8030 66.66%,
+            #1f8d35 66.66%, #1f8d35 75%, #1c8030 75%, #1c8030 83.33%,
+            #1f8d35 83.33%, #1f8d35 91.66%, #1c8030 91.66%, #1c8030 100%
+        );
+    border-top: 2px solid rgba(255,255,255,0.15);
+    border-bottom: 2px solid rgba(255,255,255,0.15);
+    box-shadow:
+        0 0 140px rgba(26,120,46,0.24),
+        0 0 240px rgba(26,120,46,0.10),
+        inset 0 0 50px rgba(0,0,0,0.35);
+    animation: pitchGlow 5s ease-in-out infinite alternate;
+}
+@keyframes pitchGlow {
+    from { box-shadow: 0 0 80px rgba(26,120,46,0.3), 0 0 200px rgba(26,120,46,0.15), inset 0 0 50px rgba(0,0,0,0.35); }
+    to   { box-shadow: 0 0 120px rgba(26,120,46,0.5), 0 0 250px rgba(26,120,46,0.25), inset 0 0 50px rgba(0,0,0,0.35); }
+}
+
+/* Lignes du terrain via SVG inline */
+.pitch-svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+}
+
+/* Ballon Champions League */
+.pitch-ball {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(340px, 32vw, 440px); height: clamp(340px, 32vw, 440px);
+    z-index: 3;
+    animation: ballFloat 38s ease-in-out infinite, ballRotate 120s linear infinite;
+    cursor: pointer;
+    perspective: 1200px;
+}
+@keyframes ballFloat {
+    0%,100% { transform: translate(-50%, -50%) translateY(0) rotateX(0deg) rotateY(0deg); }
+    25%      { transform: translate(-50%, -50%) translateY(-22px) rotateX(8deg) rotateY(-12deg); }
+    50%      { transform: translate(-50%, -50%) translateY(-28px) rotateX(0deg) rotateY(0deg); }
+    75%      { transform: translate(-50%, -50%) translateY(-18px) rotateX(-8deg) rotateY(12deg); }
+}
+@keyframes ballRotate {
+    0%   { filter: drop-shadow(0 0 12px rgba(212,175,55,0.5)); }
+    50%  { filter: drop-shadow(0 0 28px rgba(212,175,55,0.9)); }
+    100% { filter: drop-shadow(0 0 12px rgba(212,175,55,0.5)); }
+}
+.ball-inner {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%,
+        #f9e8a8 0%, #f5e270 25%, #d4af37 45%, #a68a2a 70%, #6b5412 100%);
+    box-shadow:
+        0 0 0 3px rgba(212,175,55,0.5),
+        0 0 35px rgba(212,175,55,0.8),
+        0 8px 40px rgba(0,0,0,0.6),
+        inset 0 -8px 16px rgba(0,0,0,0.5),
+        inset 4px 4px 14px rgba(255,255,255,0.3);
+    position: relative;
+    overflow: hidden;
+    animation: ballSpin 90s linear infinite;
+    transform-style: preserve-3d;
+}
+@keyframes ballSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+.ball-inner::before {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: 
+        repeating-linear-gradient(
+            45deg,
+            transparent 0px,
+            transparent 4px,
+            rgba(0,0,0,0.08) 4px,
+            rgba(0,0,0,0.08) 5px
+        ),
+        conic-gradient(
+            rgba(0,0,0,0.25) 0deg 60deg, transparent 60deg 120deg,
+            rgba(0,0,0,0.25) 120deg 180deg, transparent 180deg 240deg,
+            rgba(0,0,0,0.25) 240deg 300deg, transparent 300deg 360deg
+        );
+}
+.ball-ucl-stars {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+}
+.ball-star-network {
+    position: absolute;
+    inset: 7%;
+    width: 86%;
+    height: 86%;
+    opacity: 0.95;
+}
+.ball-star-network .ucl-link {
+    stroke: rgba(142, 194, 255, 0.7);
+    stroke-width: 1.4;
+    fill: none;
+}
+.ball-star-network .ucl-penta {
+    fill: rgba(52,152,219,0.9);
+    stroke: rgba(41,128,185,0.98);
+    stroke-width: 0.8;
+    filter: drop-shadow(0 0 5px rgba(84, 175, 255, 0.7));
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: twinklePenta var(--dur, 5s) ease-in-out infinite;
+}
+@keyframes twinklePenta {
+    0%, 100% { transform: scale(0.88); opacity: 0.72; }
+    50% { transform: scale(1.08); opacity: 1; }
+}
+.ball-star {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--star-size, 2.8rem);
+    height: var(--star-size, 2.8rem);
+    background: var(--star-color, rgba(255,255,255,0.85));
+    clip-path: polygon(50% 0%, 97% 35%, 79% 91%, 21% 91%, 3% 35%);
+    opacity: 0.9;
+    mix-blend-mode: color-dodge;
+    animation: twinkleStar var(--dur, 4s) ease-in-out infinite;
+    box-shadow: 0 0 12px currentColor, 0 0 28px currentColor;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,0.5));
+}
+@keyframes twinkleStar {
+    0%,100% { transform: scale(0.82) rotate(-8deg); opacity: 0.65; }
+    50% { transform: scale(1.15) rotate(8deg); opacity: 0.98; }
+}
+.ball-star:nth-child(1) { top: 8%; left: 42%; --star-size: 4.4rem; --dur: 4.6s; }
+.ball-star:nth-child(2) { top: 22%; left: 14%; --star-size: 3.7rem; --dur: 3.8s; }
+.ball-star:nth-child(3) { top: 20%; right: 12%; --star-size: 3.4rem; --dur: 4.9s; }
+.ball-star:nth-child(4) { top: 44%; left: 4%; --star-size: 3rem; --dur: 3.6s; }
+.ball-star:nth-child(5) { top: 44%; right: 6%; --star-size: 3.2rem; --dur: 4.1s; }
+.ball-star:nth-child(6) { bottom: 18%; left: 16%; --star-size: 3.9rem; --dur: 4.4s; }
+.ball-star:nth-child(7) { bottom: 14%; right: 18%; --star-size: 4.1rem; --dur: 3.9s; }
+.ball-star:nth-child(8) { bottom: 4%; left: 40%; --star-size: 4.8rem; --dur: 4.8s; }
+.ball-star:nth-child(9) { top: 36%; left: 35%; --star-size: 2.6rem; --dur: 3.5s; }
+.ball-star:nth-child(10) { top: 36%; right: 32%; --star-size: 2.9rem; --dur: 3.7s; }
+}
+
+/* Globe hexagonal en arrière-plan du terrain */
+.pitch-hexagon-globe {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(400px, 60vw, 700px);
+    height: clamp(400px, 60vw, 700px);
+    z-index: 2;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0.08;
+    animation: globeRotate 45s linear infinite;
+}
+
+.pitch-constellation {
+    position: absolute;
+    inset: 8%;
+    width: 84%;
+    height: 84%;
+}
+.pitch-constellation .const-link {
+    stroke: rgba(123, 231, 255, 0.3);
+    stroke-width: 1.2;
+}
+.pitch-constellation .const-penta {
+    fill: rgba(123, 231, 255, 0.48);
+    stroke: rgba(176, 243, 255, 0.72);
+    stroke-width: 0.9;
+}
+
+@keyframes globeRotate {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.hex-star {
+    position: absolute;
+    font-size: clamp(1.5rem, 3vw, 3rem);
+    color: rgba(123, 231, 255, 0.4);
+    text-shadow: 0 0 20px rgba(123, 231, 255, 0.3);
+}
+
+/* Position les étoiles hexagonales sur le globe */
+.hex-star:nth-child(1) { top: 5%; left: 50%; transform: translateX(-50%); }
+.hex-star:nth-child(2) { top: 11%; left: 75%; }
+.hex-star:nth-child(3) { top: 23%; left: 88%; }
+.hex-star:nth-child(4) { top: 40%; left: 93%; }
+.hex-star:nth-child(5) { top: 59%; left: 93%; }
+.hex-star:nth-child(6) { top: 77%; left: 88%; }
+.hex-star:nth-child(7) { top: 89%; left: 75%; }
+.hex-star:nth-child(8) { top: 95%; left: 50%; transform: translateX(-50%); }
+.hex-star:nth-child(9) { top: 89%; left: 25%; }
+.hex-star:nth-child(10) { top: 77%; left: 12%; }
+.hex-star:nth-child(11) { top: 59%; left: 7%; }
+.hex-star:nth-child(12) { top: 40%; left: 7%; }
+.hex-star:nth-child(13) { top: 23%; left: 12%; }
+.hex-star:nth-child(14) { top: 11%; left: 25%; }
+
+/* Maillots flottants autour du terrain */
+.floating-jerseys {
+    position: absolute; inset: -80px;
+    z-index: 1;
+    pointer-events: none;
+}
+.jersey-float {
+    position: absolute;
+    opacity: 0;
+    animation: jerseyAppear 1s ease forwards, jerseyFloat var(--dur,9s) ease-in-out var(--delay,0s) infinite;
+}
+@keyframes jerseyAppear {
+    to { opacity: var(--max-opacity, 0.18); }
+}
+@keyframes jerseyFloat {
+    0%,100% { transform: translateY(0) rotate(var(--rot,-5deg)); }
+    33%  { transform: translateY(-20px) rotate(calc(var(--rot) + 8deg)); }
+    66%  { transform: translateY(-10px) rotate(calc(var(--rot) - 6deg)); }
+}
+
+/* Overlay radial pour assombrir les bords */
+.hero-overlay {
+    position: absolute; inset: 0; z-index: 2;
+    background: radial-gradient(ellipse at center,
+        rgba(7,9,13,0.3) 0%,
+        rgba(7,9,13,0.5) 40%,
+        rgba(7,9,13,0.9) 100%);
+    pointer-events: none;
+}
+
+/* Contenu texte Hero */
+.hero-content {
+    position: relative; z-index: 4;
+    text-align: center;
+    padding: 2rem 1rem 7rem;
+    max-width: 760px;
+}
+.hero-badge-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-heading);
+    font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--vm-gold);
+    background: rgba(212,175,55,0.1);
+    border: 1px solid rgba(212,175,55,0.3);
+    padding: 5px 16px;
+    border-radius: 30px;
+    position: relative;
+    top: -95px;
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.8s ease both;
+}
+.hero-h1 {
+    font-family: var(--font-display);
+    line-height: 0.9;
+    letter-spacing: 4px;
+    margin-bottom: 1.25rem;
+}
+.hero-h1 .line1 {
+    display: block;
+    font-size: clamp(4.5rem, 14vw, 9rem);
+    background: linear-gradient(135deg, var(--vm-gold-light), var(--vm-gold), var(--vm-gold-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeSlideUp 0.8s 0.2s ease both;
+}
+.hero-h1 .line2 {
+    display: block;
+    font-size: clamp(3rem, 10vw, 6.5rem);
+    -webkit-text-stroke: 2px rgba(212,175,55,0.55);
+    -webkit-text-fill-color: transparent;
+    animation: fadeSlideUp 0.8s 0.4s ease both;
+}
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.hero-sub {
+    font-family: var(--font-heading);
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: rgba(232,234,240,0.6);
+    line-height: 1.65;
+    margin-bottom: 2rem;
+    animation: fadeSlideUp 0.8s 0.6s ease both;
+}
+.hero-stats {
+    display: flex; align-items: center; justify-content: center;
+    gap: 2rem; margin-bottom: 2.5rem;
+    animation: fadeSlideUp 0.8s 0.8s ease both;
+}
+.hero-stat-num {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    letter-spacing: 2px;
+    color: var(--vm-gold);
+    line-height: 1;
+}
+.hero-stat-lbl {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(232,234,240,0.4);
+}
+.hero-stat-sep {
+    width: 1px; height: 48px;
+    background: linear-gradient(to bottom, transparent, rgba(212,175,55,0.35), transparent);
+}
+
+/* ── Hero responsive ── */
+@media (max-width: 575px) {
+    .hero-stats {
+        gap: 1.2rem;
+    }
+    .hero-stat-num {
+        font-size: 2.1rem;
+    }
+    .hero-content {
+        padding: 2rem 1rem 5rem;
+    }
+    .hero-h1 .line2 {
+        -webkit-text-stroke: 1.5px rgba(212,175,55,0.55);
+    }
+}
+@media (max-width: 430px) {
+    .hero-stats {
+        flex-direction: column;
+        gap: .6rem;
+        align-items: center;
+    }
+    .hero-stat-sep {
+        display: none;
+    }
+    .hero-stat-num {
+        font-size: 1.9rem;
+    }
+    .hero-badge-pill {
+        font-size: .65rem;
+        letter-spacing: 2px;
+        padding: 4px 12px;
+        top: -44px;
+    }
+}
+@media (max-width: 380px) {
+    .hero-h1 .line1 {
+        font-size: 3.8rem;
+    }
+    .hero-h1 .line2 {
+        font-size: 2.6rem;
+    }
+}
+.hero-scroll {
+    position: absolute;
+    bottom: 0.95rem;
+    top: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9;
+    text-align: center;
+    animation: fadeSlideUp 1s 1.5s ease both;
+}
+.hero-scroll span {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 0.68rem; letter-spacing: 3px;
+    color: rgba(232,234,240,0.3);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.scroll-chevron {
+    width: 20px; height: 20px;
+    border-right: 2px solid rgba(212,175,55,0.45);
+    border-bottom: 2px solid rgba(212,175,55,0.45);
+    transform: rotate(45deg);
+    margin: 0 auto;
+    animation: chevronBounce 1.5s ease-in-out infinite;
+}
+@keyframes chevronBounce {
+    0%,100% { transform: rotate(45deg) translateY(0); }
+    50%      { transform: rotate(45deg) translateY(6px); }
+}
+
+/* ============================================================
+   VAREUSES FLOTTANTES (Hero) - Maillots avec manches
+============================================================ */
+.hero-jersey {
+    position: absolute;
+    width: 120px;
+    height: 160px;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 12px 40px rgba(0,0,0,0.5));
+}
+.hero-jersey-left {
+    left: 12%;
+    top: 50%;
+    transform: translateY(-50%);
+    animation: jerseyFloatLeft 6s ease-in-out infinite;
+}
+.hero-jersey-right {
+    right: 12%;
+    top: 50%;
+    transform: translateY(-50%);
+    animation: jerseyFloatRight 6.5s ease-in-out infinite;
+}
+@keyframes jerseyFloatLeft {
+    0%, 100% { transform: translateY(-50%) translateX(0) rotateZ(-15deg); }
+    50% { transform: translateY(-50%) translateX(-10px) rotateZ(-10deg); }
+}
+@keyframes jerseyFloatRight {
+    0%, 100% { transform: translateY(-50%) translateX(0) rotateZ(15deg); }
+    50% { transform: translateY(-50%) translateX(10px) rotateZ(10deg); }
+}
+.jersey-svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ============================================================
+   BOUTONS CATÉGORIES (section centrale)
+============================================================ */
+.cat-section { padding: 5rem 0; }
+.cat-card-link {
+    display: block;
+    text-decoration: none;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    min-height: 440px;
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+.cat-card-link:hover {
+    transform: translateY(-10px);
+    border-color: rgba(212,175,55,0.45);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.55), 0 0 25px rgba(212,175,55,0.1);
+}
+.cat-card-bg {
+    position: absolute; inset: 0;
+    transition: opacity 0.4s ease;
+}
+.cat-clubs-bg {
+    background: linear-gradient(160deg,
+        #071420 0%, #0d2235 35%, #091a10 70%, #050e08 100%);
+}
+.cat-nations-bg {
+    background: linear-gradient(160deg,
+        #140710 0%, #200d1a 35%, #071a35 70%, #050810 100%);
+}
+.cat-card-link::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top,
+        rgba(7,9,13,0.92) 0%,
+        rgba(7,9,13,0.45) 50%,
+        transparent 100%);
+    z-index: 1;
+    transition: opacity 0.4s;
+}
+.cat-card-link:hover::after { opacity: 0.75; }
+
+/* Floating club names (background decoration) */
+.cat-bg-names {
+    position: absolute; inset: 0; z-index: 0;
+    overflow: hidden;
+    opacity: 0.08;
+    pointer-events: none;
+}
+.cat-bg-name {
+    position: absolute;
+    font-family: var(--font-display);
+    color: var(--vm-gold);
+    white-space: nowrap;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    letter-spacing: 3px;
+}
+
+.cat-card-body { position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem; z-index: 2; }
+.cat-eyebrow {
+    font-family: var(--font-heading); font-size: 0.72rem;
+    font-weight: 700; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--vm-gold); opacity: 0.75; margin-bottom: 0.4rem;
+}
+.cat-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    letter-spacing: 2px; line-height: 1;
+    color: #fff; margin-bottom: 0.6rem;
+}
+.cat-title span { color: var(--vm-gold); }
+.cat-desc {
+    font-size: 0.875rem;
+    color: rgba(232,234,240,0.6);
+    margin-bottom: 1rem;
+    line-height: 1.55;
+}
+.cat-pills {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    margin-bottom: 1.2rem;
+}
+.cat-pill {
+    font-family: var(--font-heading); font-size: 0.68rem;
+    font-weight: 600; letter-spacing: 0.8px;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.07);
+    color: rgba(232,234,240,0.55);
+    padding: 3px 9px; border-radius: 4px;
+}
+.cat-action-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-heading); font-weight: 700;
+    font-size: 0.875rem; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--vm-gold);
+    background: rgba(212,175,55,0.1);
+    border: 1px solid rgba(212,175,55,0.3);
+    padding: 0.6rem 1.4rem; border-radius: 8px;
+    transition: all 0.3s;
+}
+.cat-card-link:hover .cat-action-btn {
+    background: rgba(212,175,55,0.2);
+    border-color: var(--vm-gold);
+}
+
+/* ============================================================
+   CAROUSELS
+============================================================ */
+.carousel-section {
+    padding: 5rem 0 5.8rem;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+}
+.carousel-section-accessories {
+    margin-top: 1.6rem;
+    padding: 5rem 0;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f8ff 100%);
+    border-top: 1px solid rgba(29,95,209,0.16);
+}
+.swiper-featured .swiper-slide { width: 272px; }
+.swiper-accessories .swiper-slide { width: 246px; }
+.swiper-featured .swiper-slide,
+.swiper-accessories .swiper-slide {
+    padding: 10px 6px;
+}
+.swiper-featured,
+.swiper-accessories {
+    padding: 0.25rem 2.5rem 2.2rem;
+}
+.swiper-featured .swiper-wrapper,
+.swiper-accessories .swiper-wrapper {
+    align-items: stretch;
+}
+.swiper-featured .swiper-slide,
+.swiper-accessories .swiper-slide {
+    height: auto;
+}
+.swiper-featured .swiper-button-prev,
+.swiper-featured .swiper-button-next,
+.swiper-accessories .swiper-button-prev,
+.swiper-accessories .swiper-button-next {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: 1px solid rgba(78,163,255,0.48);
+    background: linear-gradient(180deg, rgba(78,163,255,0.22), rgba(29,95,209,0.18));
+    color: #7fd1ff;
+    box-shadow: 0 10px 24px rgba(29,95,209,0.24);
+}
+.swiper-featured .swiper-button-prev::after,
+.swiper-featured .swiper-button-next::after,
+.swiper-accessories .swiper-button-prev::after,
+.swiper-accessories .swiper-button-next::after {
+    font-size: 14px;
+    font-weight: 900;
+}
+.swiper-featured .swiper-button-prev:hover,
+.swiper-featured .swiper-button-next:hover,
+.swiper-accessories .swiper-button-prev:hover,
+.swiper-accessories .swiper-button-next:hover {
+    transform: translateY(-2px);
+    border-color: rgba(127,209,255,0.9);
+}
+
+.carousel-section .section-eyebrow,
+.carousel-section-accessories .section-eyebrow {
+    color: #3d4a5d;
+}
+
+.carousel-section .section-title,
+.carousel-section-accessories .section-title {
+    color: #0f1f35;
+}
+
+.carousel-section .section-divider,
+.carousel-section-accessories .section-divider {
+    background: linear-gradient(90deg, transparent, rgba(29,95,209,0.45), transparent);
+}
+
+.cat-section .section-divider,
+.carousel-section .section-divider {
+    display: none;
+}
+
+.carousel-section .product-card,
+.carousel-section-accessories .product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #ffffff;
+    border: none !important;
+    box-shadow: 0 20px 36px rgba(16,34,64,0.14);
+    transform: translateZ(0);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.carousel-section .product-card:hover,
+.carousel-section-accessories .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 28px 46px rgba(16,34,64,0.18);
+}
+
+.carousel-section .product-card-name,
+.carousel-section-accessories .product-card-name {
+    color: #13233b;
+    min-height: 52px;
+}
+
+.carousel-section .product-card-name-compact,
+.carousel-section-accessories .product-card-name-compact {
+    color: #13233b;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.carousel-section .featured-name {
+    margin: 0 0 8px;
+    font-size: 0.98rem;
+    line-height: 1.38;
+    min-height: 2.76em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.carousel-section .product-card-body,
+.carousel-section-accessories .product-card-body {
+    min-height: 168px;
+}
+
+.carousel-section .product-card-stock,
+.carousel-section-accessories .product-card-stock {
+    margin-top: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: rgba(40, 178, 84, 0.95);
+}
+
+.carousel-section .product-card-club,
+.carousel-section-accessories .product-card-club {
+    height: 18px;
+    overflow: hidden;
+    margin-bottom: 8px;
+    opacity: 1;
+}
+
+.carousel-section .product-card:hover .product-card-club,
+.carousel-section-accessories .product-card:hover .product-card-club {
+    height: 18px;
+    margin-bottom: 8px;
+    opacity: 1;
+}
+
+.carousel-section .product-card-footer,
+.carousel-section-accessories .product-card-footer {
+    margin-top: auto;
+}
+
+.carousel-section .price-original,
+.carousel-section-accessories .price-original {
+    color: #6e7e93;
+}
+
+.carousel-section .price-current,
+.carousel-section-accessories .price-current {
+    color: #13233b;
+}
+
+.carousel-section .product-card-hint-inline,
+.carousel-section-accessories .product-card-hint-inline {
+    color: #4a5f7a;
+    font-weight: 600;
+}
+
+.carousel-section .btn-view-product,
+.carousel-section-accessories .btn-view-product {
+    background: linear-gradient(135deg, #1d3d66, #142a46);
+    border-color: rgba(20, 42, 70, 0.85);
+    color: #ffffff;
+}
+
+.carousel-section .btn-view-product:hover,
+.carousel-section-accessories .btn-view-product:hover {
+    background: linear-gradient(135deg, #e7c86d, #d4af37);
+    border-color: rgba(212, 175, 55, 0.95);
+    color: #0f1f35;
+}
+
+.carousel-section .size-tag,
+.carousel-section-accessories .size-tag {
+    background: #f2f6fb;
+    color: #233146;
+}
+
+.accessory-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.55rem 1rem;
+    font-size: 0.8rem;
+    border-radius: 999px;
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #eaf4ff;
+    background: linear-gradient(180deg, #4ea3ff, #1d5fd1);
+    border: 1px solid rgba(78,163,255,0.55);
+    box-shadow: 0 10px 24px rgba(29,95,209,0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.accessory-filter-btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(127,209,255,0.9);
+    box-shadow: 0 12px 28px rgba(29,95,209,0.3);
+    color: #ffffff;
+}
+
+/* ============================================================
+   PROMO TICKER
+============================================================ */
+.promo-ticker-section { margin: 1rem 0; }
+.promo-ticker {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid rgba(212,175,55,0.28);
+    border-bottom: 1px solid rgba(212,175,55,0.18);
+    background: linear-gradient(90deg, rgba(212,175,55,0.95), rgba(244,220,122,0.88), rgba(212,175,55,0.95));
+    box-shadow: 0 8px 25px rgba(212,175,55,0.14);
+}
+.promo-ticker::before,
+.promo-ticker::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 120px;
+    z-index: 2;
+}
+.promo-ticker::before {
+    left: 0;
+    background: linear-gradient(90deg, rgba(244,220,122,0.95), rgba(244,220,122,0));
+}
+.promo-ticker::after {
+    right: 0;
+    background: linear-gradient(270deg, rgba(244,220,122,0.95), rgba(244,220,122,0));
+}
+.promo-ticker-inner {
+    display: flex;
+    gap: 1rem;
+    white-space: nowrap;
+    padding: .9rem 0;
+    font-family: var(--font-heading);
+    font-size: .85rem;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #071018;
+    animation: promoScroll 28s linear infinite;
+}
+@keyframes promoScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+.hero-links-strip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(3.2rem + 5mm);
+    transform: translateX(-50%);
+    width: min(calc(100% - 2rem), 1040px);
+    margin-top: 0;
+    z-index: 7;
+}
+.hero-links-wrap {
+    display: flex;
+    gap: 0.85rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 0.72rem 0.9rem;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(15,20,29,0.98), rgba(8,11,17,0.96));
+    border: 1px solid rgba(212,175,55,0.18);
+    box-shadow: 0 24px 44px rgba(0,0,0,0.34);
+}
+.hero-links-wrap .btn-vm-gold,
+.hero-links-wrap .btn-vm-outline {
+    min-width: 188px;
+    min-height: 62px;
+    border-radius: 14px;
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    padding: 0.62rem 0.85rem;
+}
+.hero-btn-label {
+    font-size: 0.78rem;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+}
+.hero-btn-icon-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 1rem;
+    line-height: 1;
+}
+.hero-btn-icon-row.is-accessories {
+    gap: 7px;
+    font-size: 0.92rem;
+}
+.hero-btn-icon-ball {
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 50%;
+    display: inline-block;
+    background:
+        radial-gradient(circle at 30% 30%, #fff 0%, #f8f8f8 30%, #d7d7d7 72%, #a7a7a7 100%),
+        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="none" stroke="%23141d2a" stroke-width="2.2" stroke-linecap="round"><line x1="50" y1="12" x2="80" y2="28"/><line x1="80" y1="28" x2="68" y2="64"/><line x1="68" y1="64" x2="32" y2="64"/><line x1="32" y1="64" x2="20" y2="28"/><line x1="20" y1="28" x2="50" y2="12"/><line x1="20" y1="28" x2="50" y2="50"/><line x1="80" y1="28" x2="50" y2="50"/><line x1="68" y1="64" x2="50" y2="50"/><line x1="32" y1="64" x2="50" y2="50"/></g><g fill="%23141d2a"><polygon points="50,10 58,16 55,25 45,25 42,16"/><polygon points="18,26 26,32 23,41 13,41 10,32"/><polygon points="82,26 90,32 87,41 77,41 74,32"/><polygon points="31,62 39,68 36,77 26,77 23,68"/><polygon points="69,62 77,68 74,77 64,77 61,68"/></g></svg>');
+    background-size: cover;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.25);
+}
+.hero-links-strip .btn-hero-clubs {
+    background: linear-gradient(135deg, #f3dc7a, #d4af37);
+    color: #0c0f13;
+    border-color: rgba(212,175,55,0.5);
+    box-shadow: 0 12px 28px rgba(212,175,55,0.22);
+}
+.hero-links-strip .btn-hero-nations {
+    background: linear-gradient(135deg, #4ea3ff, #1d5fd1);
+    color: #f7fbff;
+    border-color: rgba(78,163,255,0.45);
+    box-shadow: 0 12px 28px rgba(29,95,209,0.24);
+}
+.hero-links-strip .btn-hero-accessories {
+    background: linear-gradient(135deg, #ff6b6b, #c71f37);
+    color: #fff5f5;
+    border-color: rgba(255,107,107,0.42);
+    box-shadow: 0 12px 28px rgba(199,31,55,0.24);
+}
+.hero-links-strip .btn-hero-clubs:hover,
+.hero-links-strip .btn-hero-nations:hover,
+.hero-links-strip .btn-hero-accessories:hover {
+    transform: translateY(-2px);
+}
+@media (max-width: 767px) {
+    .hero-content {
+        padding-bottom: 11rem;
+    }
+
+    .hero-links-strip {
+        bottom: calc(5.5rem + 5mm);
+        width: calc(100% - 1.2rem);
+    }
+
+    .hero-links-wrap .btn-vm-gold,
+    .hero-links-wrap .btn-vm-outline {
+        min-width: 100%;
+        min-height: 68px;
+    }
+
+    .football-pitch {
+        min-height: 100vh;
+    }
+
+    .hero-stats {
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .hero-stat-sep {
+        display: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+
+{# ─────────────────────────── PROMO TICKER ────────────────── #}
+<div class="promo-ticker">
+    <div class="promo-ticker-inner">
+        {% for t in ['LIVRAISON OFFERTE DÈS 80€', '🏆 MAILLOTS OFFICIELS 100%', 'RETOURS GRATUITS 30 JOURS', '⭐ PAIEMENT SÉCURISÉ STRIPE', 'COLLECTION 2025/26 DISPONIBLE', '🎽 10 CLUBS EUROPÉENS', '🌍 5 ÉQUIPES NATIONALES'] %}
+            <span>{{ t }}</span><span style="color:rgba(7,9,13,0.4)"> ✦ </span>
+        {% endfor %}
+        {% for t in ['🏆 MAILLOTS OFFICIELS 100%', 'RETOURS GRATUITS 30 JOURS', '⭐ PAIEMENT SÉCURISÉ STRIPE', 'COLLECTION 2025/26 DISPONIBLE', '🎽 10 CLUBS EUROPÉENS', '🌍 5 ÉQUIPES NATIONALES'] %}
+            <span>{{ t }}</span><span style="color:rgba(7,9,13,0.4)"> ✦ </span>
+        {% endfor %}
+    </div>
+</div>
+
+{# ─────────────────────────── HERO ────────────────────────── #}
+<section class="hero-section">
+    <canvas id="heroCanvas"></canvas>
+
+    {# Terrain de foot #}
+    <div class="pitch-wrapper">
+        <div class="football-pitch" id="footballPitch">
+            {# Lignes du terrain SVG #}
+            <svg class="pitch-svg" viewBox="0 0 500 720" preserveAspectRatio="none">
+                {# Contour #}
+                <rect x="2" y="2" width="496" height="716" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" rx="8"/>
+                {# Ligne du milieu horizontale #}
+                <line x1="2" y1="360" x2="498" y2="360" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+                {# Cercle central #}
+                <circle cx="250" cy="360" r="80" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+                <circle cx="250" cy="360" r="4" fill="rgba(255,255,255,0.35)"/>
+                {# Surface de réparation gauche #}
+                <rect x="2" y="210" width="120" height="300" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+                {# Surface de but gauche #}
+                <rect x="2" y="286" width="45" height="148" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+                {# Surface de réparation droite #}
+                <rect x="378" y="210" width="120" height="300" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+                {# Surface de but droite #}
+                <rect x="453" y="286" width="45" height="148" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+                {# Arc surface gauche #}
+                <path d="M 122 258 A 102 102 0 0 1 122 462" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+                {# Arc surface droite #}
+                <path d="M 378 258 A 102 102 0 0 0 378 462" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+                {# Corners #}
+                <path d="M 2 2 A 18 18 0 0 1 20 20" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                <path d="M 498 2 A 18 18 0 0 0 480 20" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                <path d="M 2 718 A 18 18 0 0 0 20 700" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                <path d="M 498 718 A 18 18 0 0 1 480 700" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+            </svg>
+
+            {# Ballon doré Champions League #}
+            <div class="pitch-ball">
+                <div class="ball-inner">
+                    <div class="ball-ucl-stars">
+                        <svg class="ball-star-network" viewBox="0 0 100 100" aria-hidden="true">
+                            <path class="ucl-link" d="M50 16 L72.8 32.6 L64.1 59.4 L35.9 59.4 L27.2 32.6 Z"/>
+                            <path class="ucl-link" d="M50 50 L50 16 M50 50 L72.8 32.6 M50 50 L64.1 59.4 M50 50 L35.9 59.4 M50 50 L27.2 32.6"/>
+                            <polygon class="ucl-penta" style="--dur:5.2s" points="50,12 55.5,16 53.4,22.6 46.6,22.6 44.5,16"/>
+                            <polygon class="ucl-penta" style="--dur:4.8s" points="72.8,28.6 78.3,32.6 76.2,39.2 69.4,39.2 67.3,32.6"/>
+                            <polygon class="ucl-penta" style="--dur:5.6s" points="64.1,55.4 69.6,59.4 67.5,66 60.7,66 58.6,59.4"/>
+                            <polygon class="ucl-penta" style="--dur:4.6s" points="35.9,55.4 41.4,59.4 39.3,66 32.5,66 30.4,59.4"/>
+                            <polygon class="ucl-penta" style="--dur:5.0s" points="27.2,28.6 32.7,32.6 30.6,39.2 23.8,39.2 21.7,32.6"/>
+                            <polygon class="ucl-penta" style="--dur:4.4s" points="50,46 55.5,50 53.4,56.6 46.6,56.6 44.5,50"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            {# Globe hexagonal en arrière-plan #}
+            <div class="pitch-hexagon-globe">
+                <svg class="pitch-constellation" viewBox="0 0 100 100" aria-hidden="true">
+                    <path class="const-link" d="M50 8 L78 18 L92 40 L90 62 L76 82 L50 92 L24 82 L10 62 L8 40 L22 18 Z" fill="none"/>
+                    <path class="const-link" d="M50 8 L50 50 L92 40 M50 50 L90 62 M50 50 L76 82 M50 50 L50 92 M50 50 L24 82 M50 50 L10 62 M50 50 L8 40 M50 50 L22 18" fill="none"/>
+                    <polygon class="const-penta" points="50,6 54,9 53,14 47,14 46,9"/>
+                    <polygon class="const-penta" points="79,16 83,19 82,24 76,24 75,19"/>
+                    <polygon class="const-penta" points="93,38 97,41 96,46 90,46 89,41"/>
+                    <polygon class="const-penta" points="91,60 95,63 94,68 88,68 87,63"/>
+                    <polygon class="const-penta" points="77,80 81,83 80,88 74,88 73,83"/>
+                    <polygon class="const-penta" points="50,90 54,93 53,98 47,98 46,93"/>
+                    <polygon class="const-penta" points="23,80 27,83 26,88 20,88 19,83"/>
+                    <polygon class="const-penta" points="9,60 13,63 12,68 6,68 5,63"/>
+                    <polygon class="const-penta" points="7,38 11,41 10,46 4,46 3,41"/>
+                    <polygon class="const-penta" points="21,16 25,19 24,24 18,24 17,19"/>
+                    <polygon class="const-penta" points="50,48 54,51 53,56 47,56 46,51"/>
+                </svg>
+            </div>
+
+            {# Maillots flottants #}
+            <div class="floating-jerseys" id="floatingJerseys"></div>
+
+            {# Globe hexagonal en arrière-plan #}
+            <div class="pitch-hexagon-globe">
+                <svg class="pitch-constellation" viewBox="0 0 100 100" aria-hidden="true">
+                    <path class="const-link" d="M50 8 L78 18 L92 40 L90 62 L76 82 L50 92 L24 82 L10 62 L8 40 L22 18 Z" fill="none"/>
+                    <path class="const-link" d="M50 8 L50 50 L92 40 M50 50 L90 62 M50 50 L76 82 M50 50 L50 92 M50 50 L24 82 M50 50 L10 62 M50 50 L8 40 M50 50 L22 18" fill="none"/>
+                    <polygon class="const-penta" points="50,6 54,9 53,14 47,14 46,9"/>
+                    <polygon class="const-penta" points="79,16 83,19 82,24 76,24 75,19"/>
+                    <polygon class="const-penta" points="93,38 97,41 96,46 90,46 89,41"/>
+                    <polygon class="const-penta" points="91,60 95,63 94,68 88,68 87,63"/>
+                    <polygon class="const-penta" points="77,80 81,83 80,88 74,88 73,83"/>
+                    <polygon class="const-penta" points="50,90 54,93 53,98 47,98 46,93"/>
+                    <polygon class="const-penta" points="23,80 27,83 26,88 20,88 19,83"/>
+                    <polygon class="const-penta" points="9,60 13,63 12,68 6,68 5,63"/>
+                    <polygon class="const-penta" points="7,38 11,41 10,46 4,46 3,41"/>
+                    <polygon class="const-penta" points="21,16 25,19 24,24 18,24 17,19"/>
+                    <polygon class="const-penta" points="50,48 54,51 53,56 47,56 46,51"/>
+                </svg>
+            </div>
+
+            {# Maillots flottants #}
+            <div class="floating-jerseys" id="floatingJerseys"></div>
+
+            {# Vareuses gauche (jaune-vert) et droite (rouge-bleu) #}
+            <div class="hero-jersey hero-jersey-left">
+                <svg class="jersey-svg" viewBox="0 0 100 140" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="gradYG" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ffe600;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:#ffd000;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#0055cc;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Manche gauche (jaune) -->
+                    <rect x="5" y="20" width="18" height="40" fill="#ffe600" stroke="#ccb800" stroke-width="1.2"/>
+                    <!-- Manche droite (bleu) -->
+                    <rect x="77" y="20" width="18" height="40" fill="#0055cc" stroke="#003d99" stroke-width="1.2"/>
+                    <!-- Corps principal -->
+                    <polygon points="30,15 70,15 75,35 75,120 65,130 35,130 25,120 25,35" 
+                             fill="url(#gradYG)" stroke="#003d99" stroke-width="1.5"/>
+                      <!-- Épaulette gauche (jaune) -->
+                      <polygon points="23,15 30,12 32,25 23,28" fill="#ffe600" stroke="#ccb800" stroke-width="1"/>
+                      <!-- Épaulette droite (bleu) -->
+                      <polygon points="77,15 70,12 68,25 77,28" fill="#0055cc" stroke="#003d99" stroke-width="1"/>
+                      <!-- Col arrondi -->
+                      <path d="M 42 12 Q 50 8 58 12 L 58 22 Q 50 25 42 22 Z" 
+                          fill="rgba(20,20,20,0.8)" stroke="#003d99" stroke-width="1"/>
+                    <!-- Bande centrale verticale -->
+                    <line x1="50" y1="35" x2="50" y2="120" stroke="rgba(0,85,204,0.5)" stroke-width="1.5"/>
+                    <!-- Détails angles -->
+                    <line x1="30" y1="15" x2="25" y2="35" stroke="#ccb800" stroke-width="1"/>
+                    <line x1="70" y1="15" x2="75" y2="35" stroke="#003d99" stroke-width="1"/>
+                    <!-- Icône 1 : étoile gauche -->
+                    <polygon points="38,42 39.2,45.4 42.8,45.5 39.9,47.6 40.9,51.1 38,49 35.1,51.1 36.1,47.6 33.2,45.5 36.8,45.4"
+                             fill="rgba(255,255,255,0.9)" stroke="#003d99" stroke-width="0.5"/>
+                    <!-- Icône 2 : écusson droit -->
+                    <path d="M 58 42 L 68 42 L 68 48 Q 68 54 63 56 Q 58 54 58 48 Z"
+                          fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/>
+                    <line x1="63" y1="43" x2="63" y2="55" stroke="rgba(255,255,255,0.6)" stroke-width="0.7"/>
+                    <line x1="58.5" y1="47" x2="67.5" y2="47" stroke="rgba(255,255,255,0.6)" stroke-width="0.7"/>
+                    <!-- Numéro 10 -->
+                    <text x="50" y="92" text-anchor="middle" font-size="16" font-weight="900"
+                          font-family="Arial Black,sans-serif" fill="rgba(255,255,255,0.92)" stroke="#003d99" stroke-width="0.5">10</text>
+                </svg>
+            </div>
+            <div class="hero-jersey hero-jersey-right">
+                <svg class="jersey-svg" viewBox="0 0 100 140" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="gradRB" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ff4444;stop-opacity:1" />
+                            <stop offset="35%" style="stop-color:#cc0000;stop-opacity:1" />
+                            <stop offset="65%" style="stop-color:#0066ff;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#003d99;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Manche gauche (rouge) -->
+                    <rect x="5" y="20" width="18" height="40" fill="#ff4444" stroke="#cc0000" stroke-width="1.2"/>
+                    <!-- Manche droite (bleu) -->
+                    <rect x="77" y="20" width="18" height="40" fill="#0066ff" stroke="#003d99" stroke-width="1.2"/>
+                    <!-- Corps principal -->
+                    <polygon points="30,15 70,15 75,35 75,120 65,130 35,130 25,120 25,35" 
+                             fill="url(#gradRB)" stroke="#003d99" stroke-width="1.5"/>
+                      <!-- Épaulette gauche (rouge) -->
+                      <polygon points="23,15 30,12 32,25 23,28" fill="#ff4444" stroke="#cc0000" stroke-width="1"/>
+                      <!-- Épaulette droite (bleu) -->
+                      <polygon points="77,15 70,12 68,25 77,28" fill="#0066ff" stroke="#003d99" stroke-width="1"/>
+                      <!-- Col arrondi -->
+                      <path d="M 42 12 Q 50 8 58 12 L 58 22 Q 50 25 42 22 Z" 
+                          fill="rgba(20,20,20,0.8)" stroke="#003d99" stroke-width="1"/>
+                    <!-- Bande centrale verticale -->
+                    <line x1="50" y1="35" x2="50" y2="120" stroke="rgba(102,102,153,0.6)" stroke-width="1.5"/>
+                    <!-- Détails angles -->
+                    <line x1="30" y1="15" x2="25" y2="35" stroke="#003d99" stroke-width="1"/>
+                    <line x1="70" y1="15" x2="75" y2="35" stroke="#003d99" stroke-width="1"/>
+                    <!-- Icône 1 : étoile gauche -->
+                    <polygon points="38,42 39.2,45.4 42.8,45.5 39.9,47.6 40.9,51.1 38,49 35.1,51.1 36.1,47.6 33.2,45.5 36.8,45.4"
+                             fill="rgba(255,220,50,0.95)" stroke="#cc0000" stroke-width="0.5"/>
+                    <!-- Icône 2 : écusson droit -->
+                    <path d="M 58 42 L 68 42 L 68 48 Q 68 54 63 56 Q 58 54 58 48 Z"
+                          fill="rgba(255,255,255,0.15)" stroke="rgba(255,220,50,0.9)" stroke-width="1"/>
+                    <line x1="63" y1="43" x2="63" y2="55" stroke="rgba(255,220,50,0.7)" stroke-width="0.7"/>
+                    <line x1="58.5" y1="47" x2="67.5" y2="47" stroke="rgba(255,220,50,0.7)" stroke-width="0.7"/>
+                    <!-- Numéro 7 -->
+                    <text x="50" y="92" text-anchor="middle" font-size="16" font-weight="900"
+                          font-family="Arial Black,sans-serif" fill="rgba(255,255,255,0.92)" stroke="#cc0000" stroke-width="0.5">7</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-overlay"></div>
+
+    {# Contenu Hero #}
+    <div class="hero-content">
+        <div class="hero-badge-pill">
+            <i class="fas fa-star" style="font-size:.65rem"></i>
+            Maillots Officiels UEFA Champions League 2025/26
+            <i class="fas fa-star" style="font-size:.65rem"></i>
+        </div>
+
+        <h1 class="hero-h1">
+            <span class="line1">CHAMPION</span>
+            <span class="line2">STYLE</span>
+        </h1>
+
+        <p class="hero-sub">
+            Les maillots officiels des <strong style="color:var(--vm-gold)">10 plus grands clubs</strong> européens<br>
+            et des <strong style="color:var(--vm-gold)">5 nations championnes</strong> — Collection 2025/26
+        </p>
+
+        <div class="hero-stats">
+            <div class="text-center">
+                <span class="hero-stat-num">50+</span>
+                <span class="hero-stat-lbl">Maillots</span>
+            </div>
+            <div class="hero-stat-sep"></div>
+            <div class="text-center">
+                <span class="hero-stat-num">10</span>
+                <span class="hero-stat-lbl">Clubs</span>
+            </div>
+            <div class="hero-stat-sep"></div>
+            <div class="text-center">
+                <span class="hero-stat-num">5</span>
+                <span class="hero-stat-lbl">Nations</span>
+            </div>
+            <div class="hero-stat-sep"></div>
+            <div class="text-center">
+                <span class="hero-stat-num">3</span>
+                <span class="hero-stat-lbl">Versions</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="hero-links-strip">
+        <div class="container">
+            <div class="hero-links-wrap">
+                <a href="{{ path('app_category', {slug: 'maillots-clubs'}) }}" class="btn-vm-gold btn-hero-clubs">
+                    <span class="hero-btn-icon-row"><i class="fas fa-shirt"></i></span>
+                    <span class="hero-btn-label">MAILLOTS CLUBS</span>
+                </a>
+                <a href="{{ path('app_category', {slug: 'maillots-nations'}) }}" class="btn-vm-outline btn-hero-nations">
+                    <span class="hero-btn-icon-row"><i class="fas fa-earth-europe"></i></span>
+                    <span class="hero-btn-label">EQUIPES NATIONALES</span>
+                </a>
+                <a href="{{ path('app_shop', {type: 'accessoires'}) }}" class="btn-vm-outline btn-hero-accessories">
+                    <span class="hero-btn-icon-row is-accessories">
+                        <span class="hero-btn-icon-ball"></span>
+                        <i class="fas fa-baseball"></i>
+                        <i class="fas fa-scarf"></i>
+                        <i class="fas fa-shoe-prints"></i>
+                        <i class="fas fa-socks"></i>
+                    </span>
+                    <span class="hero-btn-label">ACCESSOIRES</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-scroll">
+        <span>Découvrir</span>
+        <div class="scroll-chevron"></div>
+    </div>
+</section>
+
+{# ─────────────────── SECTION CATÉGORIES (2 boutons) ──────── #}
+<section class="cat-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-eyebrow">Nos Collections</div>
+            <h2 class="section-title">CHOISISSEZ VOTRE CAMP</h2>
+            <div class="section-divider"></div>
+        </div>
+
+        <div class="row g-4">
+            {# BOUTON 1 — Maillots & Shorts CLUBS #}
+            <div class="col-12 col-md-6">
+                <a href="{{ path('app_category', {slug: 'maillots-clubs'}) }}" class="cat-card-link">
+                    <div class="cat-card-bg cat-clubs-bg"></div>
+                    <div class="cat-bg-names">
+                        {% for club in ['Real Madrid','Barça','PSG','Bayern','Man City','Liverpool','Juventus','Milan','Dortmund','Chelsea'] %}
+                            <span class="cat-bg-name" style="
+                                top:{{ loop.index * 10 - 5 }}%;
+                                left:{{ (loop.index * 19) % 60 - 5 }}%;
+                                font-size:{{ 1.2 + (loop.index % 3) * 0.4 }}rem;
+                                opacity:{{ 0.06 + (loop.index % 4) * 0.015 }};
+                                transform:rotate({{ -15 + loop.index * 3 }}deg)
+                            ">{{ club }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="cat-card-body">
+                        <div class="cat-eyebrow">Catégorie 01</div>
+                        <h3 class="cat-title">
+                            MAILLOTS <span>&</span><br>SHORTS CLUBS
+                        </h3>
+                        <p class="cat-desc">
+                            Les 10 plus grands clubs d'Europe — Domicile, Extérieur &amp; Third.<br>
+                            Technologie Dri-FIT. Patch Champions League.
+                        </p>
+                        <div class="cat-pills">
+                            {% for club in ['Real Madrid','Barça','PSG','Bayern','Man City','Liverpool','Juventus','AC Milan','Dortmund','Chelsea'] %}
+                                <span class="cat-pill">{{ club }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="cat-action-btn">
+                            Explorer la collection <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            {# BOUTON 2 — Maillots & Shorts NATIONS #}
+            <div class="col-12 col-md-6">
+                <a href="{{ path('app_category', {slug: 'maillots-nations'}) }}" class="cat-card-link">
+                    <div class="cat-card-bg cat-nations-bg"></div>
+                    <div class="cat-bg-names">
+                        {% for nation in ['France','Brésil','Espagne','Allemagne','Argentine'] %}
+                            <span class="cat-bg-name" style="
+                                top:{{ loop.index * 18 - 8 }}%;
+                                left:{{ (loop.index * 23) % 55 }}%;
+                                font-size:{{ 1.5 + (loop.index % 2) * 0.8 }}rem;
+                                opacity:0.07;
+                                transform:rotate({{ -10 + loop.index * 5 }}deg)
+                            ">{{ nation }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="cat-card-body">
+                        <div class="cat-eyebrow">Catégorie 02</div>
+                        <h3 class="cat-title">
+                            MAILLOTS <span>&</span><br>SHORTS NATIONS
+                        </h3>
+                        <p class="cat-desc">
+                            5 nations championnes du monde — Édition Coupe du Monde 2026.<br>
+                            Maillots officiels Domicile &amp; Extérieur.
+                        </p>
+                        <div class="cat-pills">
+                            <span class="cat-pill">🇫🇷 France</span>
+                            <span class="cat-pill">🇧🇷 Brésil</span>
+                            <span class="cat-pill">🇪🇸 Espagne</span>
+                            <span class="cat-pill">🇩🇪 Allemagne</span>
+                            <span class="cat-pill">🇦🇷 Argentine</span>
+                        </div>
+                        <div class="cat-action-btn">
+                            Explorer la collection <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ─────────────── CAROUSEL — PRODUITS VEDETTES ─────────────── #}
+<section class="carousel-section">
+    <div class="container-fluid px-4 px-lg-5">
+        <div class="text-center mb-5">
+            <div class="section-eyebrow">Sélection</div>
+            <h2 class="section-title">PIÈCES VEDETTES</h2>
+            <div class="section-divider"></div>
+            <p class="eye-help-note">Cliquez sur l'icône oeil pour voir le détail.</p>
+        </div>
+
+        <div class="swiper swiper-featured">
+            <div class="swiper-wrapper">
+                {% for product in maillots %}
+                <div class="swiper-slide">
+                    <div class="product-card">
+                        <div class="product-card-img-wrap">
+                            {% if product.image %}
+                                <img src="{{ asset(product.image) }}"
+                                     alt="{{ product.name }}"
+                                     class="product-card-img"
+                                     loading="lazy">
+                            {% else %}
+                                <div class="product-card-placeholder" style="height:260px">
+                                    {% include 'partials/_jersey_svg.html.twig' with {colors: product.colors, name: product.clubName} %}
+                                </div>
+                            {% endif %}
+                            {% if product.discountPercent %}
+                                <span class="badge-discount">-{{ product.discountPercent }}%</span>
+                            {% elseif product.isFeatured %}
+                                <span class="badge-new">★ Vedette</span>
+                            {% endif %}
+
+                        </div>
+                        <div class="product-card-body product-card-body-compact">
+                            <h3 class="product-card-name featured-name">{{ product.name }}</h3>
+                            <div class="product-card-price product-card-price-compact">
+                                <span class="price-current">{{ product.price|number_format(2,',',' ') }} €</span>
+                            </div>
+                        </div>
+                        <div class="product-card-footer">
+                            <button class="btn-add-to-cart"
+                                    onclick="addToCart({{ product.id }})">
+                                <i class="fas fa-bag-shopping me-1"></i>Ajouter
+                            </button>
+                            <span class="detail-eye-badge">&#128073; Voir detail</span>
+                            <button type="button" class="btn-view-product" onclick="openHomePreviewModal({{ product.id }}, '{{ product.name|e('js') }}', '{{ (product.description ?? '')|striptags|e('js') }}', '{{ product.image ? asset(product.image)|e('js') : '' }}', '{{ product.price|number_format(2,',',' ') }} €', {{ product.sizes|json_encode }})" title="Visualiser le produit">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-pagination mt-3"></div>
+            <div class="swiper-button-prev"></div>
+            <div class="swiper-button-next"></div>
+        </div>
+    </div>
+</section>
+
+{# ─────────────── CAROUSEL — ACCESSOIRES ──────────────────── #}
+<section class="carousel-section-accessories">
+    <div class="container-fluid px-4 px-lg-5">
+        <div class="d-flex flex-wrap align-items-end justify-content-between mb-4 gap-3">
+            <div>
+                <div class="section-eyebrow">Complétez votre look</div>
+                <h2 class="section-title" style="font-size:clamp(1.8rem,4vw,2.8rem)">
+                    ACCESSOIRES <span style="display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;background:rgba(212,175,55,0.15);color:var(--vm-gold);font-size:1rem;vertical-align:middle"><i class="fas fa-futbol"></i></span>
+                </h2>
+                <p class="eye-help-note mb-0">Cliquez sur l'icône oeil pour voir le détail.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ path('app_category', {slug:'echarpes'}) }}"
+                   class="accessory-filter-btn">
+                    <i class="fas fa-scarf"></i> Écharpes
+                </a>
+                <a href="{{ path('app_category', {slug:'chaussettes'}) }}"
+                   class="accessory-filter-btn">
+                    <i class="fas fa-socks"></i> Chaussettes
+                </a>
+                <a href="{{ path('app_category', {slug:'casquettes'}) }}"
+                   class="accessory-filter-btn">
+                    <i class="fas fa-baseball"></i> Casquettes
+                </a>
+                <a href="{{ path('app_category', {slug:'chaussures'}) }}"
+                   class="accessory-filter-btn">
+                    <i class="fas fa-shoe-prints"></i> Chaussures
+                </a>
+            </div>
+        </div>
+
+        <div class="swiper swiper-accessories">
+            <div class="swiper-wrapper">
+                {% for product in accessoires %}
+                <div class="swiper-slide">
+                    <div class="product-card">
+                        <div class="product-card-img-wrap">
+                            {% if product.image %}
+                                <img src="{{ asset(product.image) }}" alt="{{ product.name }}"
+                                     class="product-card-img" loading="lazy">
+                            {% else %}
+                                <div class="product-card-placeholder" style="height:200px">
+                                    <i class="fas
+                                        {{ product.category.slug == 'echarpes' ? 'fa-scarf' :
+                                           (product.category.slug == 'chaussures' ? 'fa-shoe-prints' :
+                                           (product.category.slug == 'chaussettes' ? 'fa-socks' : 'fa-futbol')) }}"
+                                       style="font-size:3.5rem;color:rgba(212,175,55,0.25)"></i>
+                                </div>
+                            {% endif %}
+
+                        </div>
+                        <div class="product-card-body product-card-body-compact">
+                            <div class="product-card-price product-card-price-compact">
+                                <span class="price-current">{{ product.price|number_format(2,',',' ') }} €</span>
+                            </div>
+                        </div>
+                        <div class="product-card-footer">
+                            <button class="btn-add-to-cart" onclick="addToCart({{ product.id }})">
+                                <i class="fas fa-bag-shopping me-1"></i>Ajouter
+                            </button>
+                            <span class="detail-eye-badge">&#128073; Voir detail</span>
+                            <button type="button" class="btn-view-product" onclick="openHomePreviewModal({{ product.id }}, '{{ product.name|e('js') }}', '{{ (product.description ?? '')|striptags|e('js') }}', '{{ product.image ? asset(product.image)|e('js') : '' }}', '{{ product.price|number_format(2,',',' ') }} €', {{ product.sizes|json_encode }})" title="Visualiser le produit">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-pagination acc-pagination mt-3"></div>
+            <div class="swiper-button-prev acc-prev"></div>
+            <div class="swiper-button-next acc-next"></div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="homePreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="background:var(--vm-dark-3);border:1px solid rgba(212,175,55,0.25);border-radius:14px">
+            <div class="modal-header" style="border-color:rgba(255,255,255,0.08)">
+                <h5 class="modal-title" style="font-family:var(--font-heading);font-weight:700;color:var(--vm-gold)" id="homePreviewTitle">Produit</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3 align-items-start">
+                    <div class="col-12 col-md-5">
+                        <div style="border-radius:10px;overflow:hidden;background:rgba(255,255,255,0.04)">
+                            <img id="homePreviewImage" src="" alt="" style="width:100%;height:auto;display:block">
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-7">
+                        <div id="homePreviewPrice" style="font-family:var(--font-display);font-size:1.6rem;color:var(--vm-gold);margin-bottom:.6rem"></div>
+                        <p id="homePreviewDesc" style="color:var(--vm-text-muted);line-height:1.55;margin-bottom:1rem"></p>
+                        <div style="font-family:var(--font-heading);font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--vm-gold);margin-bottom:.5rem">Choisir la taille</div>
+                        <div id="homePreviewSizes" class="d-flex flex-wrap gap-2 mb-3"></div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span style="font-family:var(--font-heading);font-size:.82rem;letter-spacing:1px;color:var(--vm-text-muted)">Quantité</span>
+                            <div style="display:flex;align-items:center;border:1px solid rgba(255,255,255,0.2);border-radius:8px;overflow:hidden">
+                                <button type="button" onclick="homePreviewQty(-1)" style="width:34px;height:34px;background:rgba(255,255,255,0.05);border:none;color:var(--vm-text);font-size:1.1rem;cursor:pointer">−</button>
+                                <span id="homePreviewQtyDisplay" style="width:42px;text-align:center;font-family:var(--font-heading);font-weight:700;color:var(--vm-text)">1</span>
+                                <button type="button" onclick="homePreviewQty(1)" style="width:34px;height:34px;background:rgba(255,255,255,0.05);border:none;color:var(--vm-text);font-size:1.1rem;cursor:pointer">+</button>
+                            </div>
+                        </div>
+                        <button type="button" id="homePreviewAddBtn" onclick="homePreviewAddToCart()" class="btn-vm-gold w-100" style="display:flex;align-items:center;justify-content:center;gap:8px" disabled>
+                            <i class="fas fa-bag-shopping"></i> Ajouter au panier
+                        </button>
+                        <div id="homePreviewSizeHint" style="margin-top:.5rem;font-size:.78rem;color:var(--vm-text-muted)"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ─────────────── GUARANTEES BAND ─────────────────────────── #}
+<section style="padding:4rem 0; background: var(--vm-dark-2)">
+    <div class="container">
+        <div class="row g-4 text-center">
+            {% for item in [
+                {icon: 'fa-truck-fast', title: 'Livraison rapide', desc: 'Gratuite dès 80€ · Express 24-48h'},
+                {icon: 'fa-shield-check', title: 'Paiement sécurisé', desc: 'Stripe · 3D Secure · SSL'},
+                {icon: 'fa-arrow-rotate-left', title: 'Retours gratuits', desc: '30 jours sans condition'},
+                {icon: 'fa-certificate', title: '100% Officiel', desc: 'Maillots sous licence UEFA / FIFA'},
+            ] %}
+            <div class="col-6 col-md-3">
+                <div style="background:var(--vm-dark-3);border:1px solid rgba(212,175,55,0.12);border-radius:12px;padding:1.5rem 1rem">
+                    <i class="fas {{ item.icon }}" style="font-size:1.8rem;color:var(--vm-gold);margin-bottom:.75rem;display:block"></i>
+                    <div style="font-family:var(--font-heading);font-weight:700;font-size:.95rem;letter-spacing:.5px;margin-bottom:.3rem">{{ item.title }}</div>
+                    <div style="font-size:.8rem;color:var(--vm-text-muted)">{{ item.desc }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+let _homePreviewPid = null, _homePreviewSize = null, _homePreviewQty = 1;
+
+function openHomePreviewModal(productId, name, description, image, price, sizes) {
+    _homePreviewPid  = productId;
+    _homePreviewSize = null;
+    _homePreviewQty  = 1;
+
+    document.getElementById('homePreviewTitle').textContent = name || 'Produit';
+    document.getElementById('homePreviewPrice').textContent = price || '';
+    document.getElementById('homePreviewDesc').textContent = (description && description.trim()) ? description : 'Aucune description disponible pour ce produit.';
+    document.getElementById('homePreviewQtyDisplay').textContent = '1';
+
+    const img = document.getElementById('homePreviewImage');
+    if (image) { img.src = image; img.style.display = 'block'; }
+    else { img.removeAttribute('src'); img.style.display = 'none'; }
+
+    const addBtn  = document.getElementById('homePreviewAddBtn');
+    const hint    = document.getElementById('homePreviewSizeHint');
+    const sizesWrap = document.getElementById('homePreviewSizes');
+    sizesWrap.innerHTML = '';
+
+    if (sizes && sizes.length) {
+        hint.textContent = 'Sélectionnez une taille pour ajouter au panier';
+        addBtn.disabled = true;
+        sizes.forEach((s) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = s;
+            b.style.cssText = 'padding:8px 16px;border-radius:7px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);color:var(--vm-text);font-family:var(--font-heading);font-weight:600;font-size:.82rem;letter-spacing:1px;cursor:pointer;transition:all .2s';
+            b.onclick = () => {
+                sizesWrap.querySelectorAll('button').forEach(x => {
+                    x.style.borderColor = 'rgba(255,255,255,0.2)';
+                    x.style.background  = 'rgba(255,255,255,0.05)';
+                    x.style.color       = 'var(--vm-text)';
+                });
+                b.style.borderColor = 'var(--vm-gold)';
+                b.style.background  = 'rgba(212,175,55,0.15)';
+                b.style.color       = 'var(--vm-gold)';
+                _homePreviewSize = s;
+                addBtn.disabled  = false;
+                hint.textContent = '';
+            };
+            sizesWrap.appendChild(b);
+        });
+    } else {
+        const noSize = document.createElement('span');
+        noSize.style.cssText = 'font-size:.82rem;color:var(--vm-text-muted)';
+        noSize.textContent = 'Taille unique';
+        sizesWrap.appendChild(noSize);
+        hint.textContent = '';
+        addBtn.disabled = false;
+    }
+
+    new bootstrap.Modal(document.getElementById('homePreviewModal')).show();
+}
+
+function homePreviewQty(delta) {
+    _homePreviewQty = Math.max(1, _homePreviewQty + delta);
+    document.getElementById('homePreviewQtyDisplay').textContent = String(_homePreviewQty);
+}
+
+async function homePreviewAddToCart() {
+    if (!_homePreviewPid) return;
+    const btn = document.getElementById('homePreviewAddBtn');
+    btn.disabled = true;
+    await addToCart(_homePreviewPid, _homePreviewQty, _homePreviewSize);
+    bootstrap.Modal.getInstance(document.getElementById('homePreviewModal'))?.hide();
+    btn.disabled = false;
+}
+
+// ── CANVAS PARTICULES ──────────────────────────────────────
+(function () {
+    const canvas = document.getElementById('heroCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize() {
+        W = canvas.width  = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    for (let i = 0; i < 90; i++) {
+        particles.push({
+            x: Math.random() * 2000,
+            y: Math.random() * 1200,
+            r: Math.random() * 1.5 + 0.3,
+            speed: Math.random() * 0.45 + 0.08,
+            drift: (Math.random() - 0.5) * 0.3,
+            alpha: Math.random() * 0.55 + 0.08,
+            gold: Math.random() > 0.45,
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+            p.y -= p.speed;
+            p.x += p.drift;
+            if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+            if (p.x < -10 || p.x > W + 10) p.x = Math.random() * W;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.gold
+                ? `rgba(212,175,55,${p.alpha})`
+                : `rgba(45,184,75,${p.alpha * 0.7})`;
+            ctx.fill();
+        });
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ── MAILLOTS FLOTTANTS ────────────────────────────────────
+(function () {
+    const container = document.getElementById('floatingJerseys');
+    if (!container) return;
+
+    const jerseyColors = [
+        ['#FFFFFF','#D4AF37'], ['#A50044','#004D98'], ['#004170','#DA291C'],
+        ['#DC052D','#FFFFFF'], ['#6CABDD','#1C2C5B'], ['#C8102E','#FFFFFF'],
+        ['#000000','#FFFFFF'], ['#FB090B','#000000'],
+    ];
+
+    const positions = [
+        {top:'8%',  left:'-40px', rot:'-12', dur:'9',  delay:'0',   size:'80'},
+        {top:'20%', right:'-35px',rot:'10',  dur:'11', delay:'1.5', size:'95'},
+        {top:'55%', left:'-50px', rot:'-8',  dur:'8',  delay:'0.8', size:'70'},
+        {top:'65%', right:'-40px',rot:'14',  dur:'10', delay:'2.2', size:'88'},
+        {top:'5%',  right:'60px', rot:'-6',  dur:'7',  delay:'3',   size:'65'},
+        {top:'80%', left:'50px',  rot:'8',   dur:'12', delay:'1',   size:'90'},
+        {top:'35%', left:'-30px', rot:'-15', dur:'9.5',delay:'2',   size:'75'},
+        {top:'40%', right:'-20px',rot:'12',  dur:'8.5',delay:'0.5', size:'82'},
+    ];
+
+    positions.forEach((pos, i) => {
+        const [c1, c2] = jerseyColors[i % jerseyColors.length];
+        const div = document.createElement('div');
+        div.className = 'jersey-float';
+        Object.assign(div.style, {
+            top: pos.top,
+            left: pos.left || 'auto',
+            right: pos.right || 'auto',
+            '--rot': pos.rot + 'deg',
+            '--dur': pos.dur + 's',
+            '--delay': pos.delay + 's',
+            '--max-opacity': '0.18',
+        });
+        div.innerHTML = `<svg width="${pos.size}" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 22 L2 52 L28 58 L28 122 L92 122 L92 58 L118 52 L98 22 L74 36 Q60 46 46 36 Z"
+                  fill="${c1}22" stroke="${c1}55" stroke-width="2"/>
+            <path d="M46 36 Q60 46 74 36 L80 22 Q60 28 40 22 Z" fill="${c2}44"/>
+        </svg>`;
+        container.appendChild(div);
+    });
+})();
+
+// ── SWIPERS ───────────────────────────────────────────────
+function bindContinuousSwiper(swiperSelector, options) {
+    const root = document.querySelector(swiperSelector);
+    if (!root) return;
+
+    if (typeof window.Swiper === 'undefined') return;
+
+    const slidesCount = root.querySelectorAll('.swiper-slide').length;
+    const canLoop = slidesCount > 1;
+    const autoplayConfig = options.autoplay === false || !canLoop
+        ? false
+        : {
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true,
+            ...(options.autoplay || {}),
+        };
+
+    const swiper = new Swiper(root, {
+        loop: canLoop,
+        watchOverflow: false,
+        loopAdditionalSlides: 4,
+        centeredSlides: false,
+        allowTouchMove: canLoop,
+        grabCursor: true,
+        ...options,
+        autoplay: autoplayConfig,
+    });
+
+    const nextBtn = root.querySelector('.swiper-button-next, .acc-next');
+    const prevBtn = root.querySelector('.swiper-button-prev, .acc-prev');
+
+    [nextBtn, prevBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+            if (swiper.autoplay) {
+                swiper.autoplay.start();
+            }
+        });
+    });
+
+    root.addEventListener('mouseleave', () => {
+        if (swiper.autoplay) {
+            swiper.autoplay.start();
+        }
+    });
+
+    // Force recalcul loop après chargement pour garantir le cycle sur tous écrans
+    setTimeout(() => {
+        swiper.update();
+        if (canLoop) {
+            swiper.slideToLoop(swiper.realIndex, 0, false);
+        }
+        if (swiper.autoplay) {
+            swiper.autoplay.start();
+        }
+    }, 120);
+}
+
+function initHomeCarousels(attempt = 0) {
+    if (typeof window.Swiper === 'undefined') {
+        if (attempt < 25) {
+            window.setTimeout(() => initHomeCarousels(attempt + 1), 120);
+        }
+        return;
+    }
+
+    bindContinuousSwiper('.swiper-featured', {
+        slidesPerView: 1.25,
+        spaceBetween: 26,
+        speed: 850,
+        autoplay: { delay: 2400 },
+        pagination: { el: '.swiper-featured .swiper-pagination', clickable: true },
+        navigation: {
+            nextEl: '.swiper-featured .swiper-button-next',
+            prevEl: '.swiper-featured .swiper-button-prev',
+        },
+        breakpoints: {
+            0: { slidesPerView: 1.2, spaceBetween: 22 },
+            480: { slidesPerView: 2, spaceBetween: 24 },
+            768: { slidesPerView: 3, spaceBetween: 26 },
+            1200: { slidesPerView: 4, spaceBetween: 28 },
+        },
+    });
+
+    bindContinuousSwiper('.swiper-accessories', {
+        slidesPerView: 1.35,
+        spaceBetween: 22,
+        speed: 900,
+        autoplay: { delay: 2200, reverseDirection: true },
+        pagination: { el: '.acc-pagination', clickable: true },
+        navigation: {
+            nextEl: '.acc-next',
+            prevEl: '.acc-prev',
+        },
+        breakpoints: {
+            0: { slidesPerView: 1.3, spaceBetween: 20 },
+            480: { slidesPerView: 2, spaceBetween: 22 },
+            768: { slidesPerView: 3, spaceBetween: 24 },
+            1200: { slidesPerView: 4.7, spaceBetween: 26 },
+        },
+    });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    initHomeCarousels();
+});
+</script>
+{% endblock %}

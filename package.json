@@ -1,0 +1,25 @@
+{
+    "name": "vitrine-maillots",
+    "version": "1.0.0",
+    "description": "E-commerce maillots de football officiel",
+    "private": true,
+    "license": "proprietary",
+    "scripts": {
+        "dev": "encore dev",
+        "watch": "encore dev --watch",
+        "build": "encore production --progress"
+    },
+    "devDependencies": {
+        "@symfony/webpack-encore": "^4.0.0",
+        "sass": "^1.70.0",
+        "sass-loader": "^14.0.0",
+        "postcss-loader": "^8.0.0",
+        "webpack-notifier": "^1.15.0"
+    },
+    "dependencies": {
+        "bootstrap": "^5.3.3",
+        "@popperjs/core": "^2.11.8",
+        "swiper": "^11.0.0",
+        "@fortawesome/fontawesome-free": "^6.5.0"
+    }
+}

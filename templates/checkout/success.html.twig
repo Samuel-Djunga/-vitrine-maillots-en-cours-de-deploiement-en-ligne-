@@ -1,0 +1,9 @@
+{# filepath: c:\laragon\www\VITRINE-MAILLOTS12\VITRINE-MAILLOTS12\templates\checkout\success.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="alert alert-success">✅ Paiement effectué avec succès !</div>
+    <a href="{{ path('app_home') }}" class="btn btn-primary">Retour à l'accueil</a>
+</div>
+{% endblock %}

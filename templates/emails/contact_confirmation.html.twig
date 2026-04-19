@@ -1,0 +1,8 @@
+<h2>Nous avons bien reçu votre message</h2>
+<p>Bonjour {{ user.fullName }},</p>
+<p>Votre demande a bien été enregistrée :</p>
+<ul>
+    <li><strong>Sujet :</strong> {{ contact.subject }}</li>
+    <li><strong>Date :</strong> {{ contact.createdAt|date('d/m/Y H:i') }}</li>
+</ul>
+<p>Notre équipe vous répondra rapidement. Vous pouvez aussi suivre la réponse dans votre compte.</p>

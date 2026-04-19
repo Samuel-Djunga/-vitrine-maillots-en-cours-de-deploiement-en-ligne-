@@ -1,0 +1,215 @@
+{# filepath: c:\laragon\www\VITRINE-MAILLOTS12\VITRINE-MAILLOTS12\templates\base.html.twig #}
+<!DOCTYPE html>
+<html>
+    <head>
+        {# Encodage + responsive #}
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        {# Titre dynamique surchargé par les vues enfants #}
+        <title>{% block title %}Welcome!{% endblock %}</title>
+
+        {# Favicon inline SVG #}
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+
+        {# Préconnexion + polices #}
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+        {# CSS externes #}
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+        {# Zone d’extension CSS pour les templates enfants #}
+        {% block stylesheets %}{% endblock %}
+
+        {# Zone JS + importmap Symfony #}
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+
+        {# Hot reload FrankenPHP (dev) - sécurisé si app.request est null #}
+        {% set frankenphpHotReload = app.request ? app.request.server.get('FRANKENPHP_HOT_RELOAD') : null %}
+        {% if frankenphpHotReload %}
+            <meta name="frankenphp-hot-reload:url" content="{{ frankenphpHotReload }}">
+            <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+            <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+        {% endif %}
+    </head>
+    <body>
+        {# Route courante pour activer les liens de navigation #}
+        {% set currentRoute = app.request ? app.request.attributes.get('_route') : '' %}
+
+        {# ===================== HEADER / NAVBAR ===================== #}
+        <header class="site-navbar" id="siteNavbar">
+            <div class="container nav-shell">
+                <div class="nav-brand-wrap">
+                    <a class="nav-brand" href="{{ path('app_home') }}">
+                        <span class="logo-ball-wrap">
+                            <span class="logo-ball"></span>
+                        </span>
+                        <span>
+                            <span class="brand-kicker">Boutique officielle</span>
+                            <span class="brand-main">VITRINE-MAILLOTS</span>
+                        </span>
+                    </a>
+                </div>
+
+                {# Navigation desktop #}
+                <nav class="nav-links desktop-nav">
+                    <a class="nav-link-vm {{ currentRoute == 'app_home' ? 'is-active' : '' }}" href="{{ path('app_home') }}">Accueil</a>
+                    <a class="nav-link-vm {{ currentRoute in ['app_shop', 'app_category', 'app_product_show'] ? 'is-active' : '' }}" href="{{ path('app_shop') }}">Boutique</a>
+                    <a class="nav-link-vm {{ currentRoute == 'app_cart' ? 'is-active' : '' }}" href="{{ path('app_cart') }}">Panier</a>
+                    <a class="nav-link-vm {{ currentRoute == 'app_contact' ? 'is-active' : '' }}" href="{{ path('app_contact') }}">Contact</a>
+
+                    {# Lien admin visible uniquement si ROLE_ADMIN #}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a class="nav-link-vm {{ currentRoute starts with 'app_admin_' ? 'is-active' : '' }}" href="{{ path('app_admin_dashboard') }}">Admin</a>
+                    {% endif %}
+
+                    {# Lien commandes visible pour utilisateur connecté #}
+                    {% if app.user %}
+                        <a class="nav-link-vm {{ currentRoute in ['app_my_orders', 'app_order_tracking', 'app_order_confirmation', 'app_account_messages'] ? 'is-active' : '' }}" href="{{ path('app_my_orders') }}">Commandes</a>
+                    {% endif %}
+                </nav>
+
+                {# Actions desktop: panier + auth #}
+                <div class="nav-actions desktop-nav">
+                    <a href="{{ path('app_cart') }}" class="nav-icon-btn" aria-label="Panier">
+                        <i class="fas fa-shopping-cart"></i>
+                        {# Badge panier alimenté en JS #}
+                        <span class="cart-badge hidden" id="cartBadge">0</span>
+                    </a>
+
+                    {% if app.user %}
+                        <span class="nav-user-pill">
+                            <i class="fas fa-user"></i>
+                            {{ app.user.firstName|default(app.user.userIdentifier|default('Compte')) }}
+                        </span>
+                        <a href="{{ path('app_logout') }}" class="btn-vm-outline small-btn">Déconnexion</a>
+                    {% else %}
+                        <a href="{{ path('app_register') }}" class="btn-vm-outline small-btn">Inscription</a>
+                        <a href="{{ path('app_login') }}" class="btn-vm-gold small-btn">Connexion</a>
+                    {% endif %}
+                </div>
+
+                {# Bouton menu mobile #}
+                <button
+                    class="nav-toggle"
+                    id="navToggle"
+                    type="button"
+                    aria-label="Ouvrir le menu"
+                    aria-expanded="false"
+                    aria-controls="mobilePanel"
+                >
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+
+            {# Panel mobile #}
+            <div class="mobile-panel" id="mobilePanel">
+                <div class="container mobile-panel-inner">
+                    <a class="mobile-link {{ currentRoute == 'app_home' ? 'is-active' : '' }}" href="{{ path('app_home') }}">Accueil</a>
+                    <a class="mobile-link {{ currentRoute in ['app_shop', 'app_category', 'app_product_show'] ? 'is-active' : '' }}" href="{{ path('app_shop') }}">Boutique</a>
+                    <a class="mobile-link {{ currentRoute == 'app_cart' ? 'is-active' : '' }}" href="{{ path('app_cart') }}">Panier</a>
+                    <a class="mobile-link {{ currentRoute == 'app_contact' ? 'is-active' : '' }}" href="{{ path('app_contact') }}">Contact</a>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a class="mobile-link {{ currentRoute starts with 'app_admin_' ? 'is-active' : '' }}" href="{{ path('app_admin_dashboard') }}">Admin</a>
+                    {% endif %}
+                    {% if app.user %}
+                        <a class="mobile-link {{ currentRoute in ['app_my_orders', 'app_order_tracking', 'app_order_confirmation'] ? 'is-active' : '' }}" href="{{ path('app_my_orders') }}">Mes commandes</a>
+                        <a class="mobile-link {{ currentRoute == 'app_account_messages' ? 'is-active' : '' }}" href="{{ path('app_account_messages') }}">Mes messages</a>
+                        <a class="mobile-link" href="{{ path('app_logout') }}">Déconnexion</a>
+                    {% else %}
+                        <a class="mobile-link {{ currentRoute == 'app_register' ? 'is-active' : '' }}" href="{{ path('app_register') }}">Inscription</a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        {# ===================== CONTENU PRINCIPAL ===================== #}
+        <main class="site-main">
+            {# Messages flash Symfony (success, error, etc.) #}
+            <div class="container flash-stack">
+                {% for label, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="flash-vm flash-{{ label }}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+
+            {# Bloc principal surchargé par les pages #}
+            {% block body %}{% endblock %}
+        </main>
+
+        {# Conteneur des toasts JS #}
+        <div class="toast-container-vm" id="toastContainer"></div>
+
+        {# Bandeau cookies (consentement) #}
+        <div class="cookie-banner hidden" id="cookieBanner" role="dialog" aria-live="polite" aria-label="Gestion des cookies">
+            <p>
+                Ce site utilise des cookies essentiels pour la session et le panier. Vous pouvez accepter les cookies de confort.
+                <a href="{{ path('app_cookie_policy') }}" style="color: var(--vm-gold);">En savoir plus</a>
+            </p>
+            <div class="cookie-actions">
+                <button type="button" class="btn-vm-gold small-btn" id="cookieAccept">Accepter</button>
+                <button type="button" class="btn-vm-outline small-btn" id="cookieReject">Refuser</button>
+            </div>
+        </div>
+
+        {# ===================== FOOTER ===================== #}
+        <footer class="site-footer">
+            <div class="container footer-grid">
+                <div>
+                    <div class="footer-title">VITRINE-MAILLOTS</div>
+                    <p class="footer-copy">Maillots officiels, accessoires premium, parcours d'achat rapide et paiement sécurisé.</p>
+                </div>
+                <div>
+                    <div class="footer-heading">Navigation</div>
+                    <div class="footer-links">
+                        <a href="{{ path('app_home') }}">Accueil</a>
+                        <a href="{{ path('app_shop') }}">Boutique</a>
+                        <a href="{{ path('app_cart') }}">Panier</a>
+                        <a href="{{ path('app_contact') }}">Contact</a>
+                    </div>
+                </div>
+                <div>
+                    <div class="footer-heading">Compte</div>
+                    <div class="footer-links">
+                        <a href="{{ path('app_my_orders') }}">Mes commandes</a>
+                        <a href="{{ path('app_account_messages') }}">Mes messages</a>
+                        <a href="{{ path('app_logout') }}">Déconnexion</a>
+                        <a href="{{ path('app_cookie_policy') }}">Politique cookies</a>
+                        <a href="#" id="cookieManageLink">Gérer mes cookies</a>
+                    </div>
+                </div>
+            </div>
+
+            {# Réseaux sociaux #}
+            <div class="container footer-social-row">
+                <div class="footer-socials">
+                    <a href="#" class="social-btn" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-btn" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-btn" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+                    <a href="#" class="social-btn" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                    <a href="#" class="social-btn" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+
+            {# Signature bas de page #}
+            <div class="container footer-signature-row">
+                <div class="footer-signature">vitrine-maillots 2026</div>
+            </div>
+        </footer>
+
+        {# JS externes #}
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    </body>
+</html>

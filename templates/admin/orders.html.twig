@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Commandes - VITRINE-MAILLOTS{% endblock %}
+
+{% block body %}
+<section class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="section-eyebrow">Administration</div>
+            <h1 class="section-title">Commandes</h1>
+            <div class="section-divider left"></div>
+        </div>
+        <a href="{{ path('app_admin_dashboard') }}" class="btn-vm-outline small-btn">Dashboard</a>
+    </div>
+
+    <div class="flash-vm" style="overflow-x:auto;">
+        <table class="table table-dark table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Reference</th>
+                    <th>Client</th>
+                    <th>Statut</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>{{ order.id }}</td>
+                        <td>{{ order.reference }}</td>
+                        <td>{{ order.user ? order.user.email : 'N/A' }}</td>
+                        <td><span class="badge text-bg-{{ order.statusBadgeClass }}">{{ order.statusLabel }}</span></td>
+                        <td>{{ order.total|number_format(2, ',', ' ') }} EUR</td>
+                        <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center">Aucune commande.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

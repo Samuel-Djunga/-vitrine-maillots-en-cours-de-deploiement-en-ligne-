@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+{% block title %}Contact — VITRINE-MAILLOTS{% endblock %}
+
+{% block body %}
+<div class="container py-5" style="max-width:860px">
+    <div class="mb-4">
+        <div class="section-eyebrow">Service client</div>
+        <h1 class="section-title" style="font-size:clamp(1.8rem,4vw,2.8rem)">CONTACTEZ-NOUS</h1>
+        <div class="section-divider left"></div>
+        <p style="color:var(--vm-text-muted);margin-top:.9rem">Posez votre question, nous vous répondrons sur votre compte et par e-mail.</p>
+    </div>
+
+    <div style="background:var(--vm-dark-3);border:1px solid rgba(212,175,55,0.18);border-radius:14px;padding:1.5rem">
+        {% if app.user %}
+            {{ form_start(form) }}
+                <div class="mb-3">
+                    {{ form_label(form.subject, null, {label_attr: {class: 'form-label'}}) }}
+                    {{ form_widget(form.subject, {attr: {class: 'form-control'}}) }}
+                    {{ form_errors(form.subject) }}
+                </div>
+                <div class="mb-3">
+                    {{ form_label(form.message, null, {label_attr: {class: 'form-label'}}) }}
+                    {{ form_widget(form.message, {attr: {class: 'form-control'}}) }}
+                    {{ form_errors(form.message) }}
+                </div>
+                <button type="submit" class="btn-vm-gold">
+                    <i class="fas fa-paper-plane"></i>
+                    Envoyer le message
+                </button>
+                <a href="{{ path('app_account_messages') }}" class="btn-vm-outline" style="margin-left:.5rem">
+                    <i class="fas fa-inbox"></i>
+                    Mes messages
+                </a>
+            {{ form_end(form) }}
+        {% else %}
+            <div style="display:grid;gap:1rem">
+                <p style="margin:0;color:var(--vm-text-muted)">Pour envoyer un message et recevoir la réponse dans votre compte et par e-mail, connectez-vous à votre espace client.</p>
+                <div>
+                    <a href="{{ path('app_login') }}" class="btn-vm-gold"><i class="fas fa-right-to-bracket"></i>Connexion</a>
+                    <a href="{{ path('app_register') }}" class="btn-vm-outline" style="margin-left:.5rem"><i class="fas fa-user-plus"></i>Créer un compte</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

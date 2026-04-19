@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1400" viewBox="0 0 1200 1400" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="120" y1="80" x2="1040" y2="1260" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#09111a"/>
+      <stop offset="0.45" stop-color="#0d1622"/>
+      <stop offset="1" stop-color="#070b12"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="220" y1="180" x2="960" y2="1120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#74ACDF" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.10"/>
+    </linearGradient>
+    <filter id="shadow" x="0" y="0" width="1200" height="1400">
+      <feDropShadow dx="0" dy="30" stdDeviation="40" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="1400" rx="64" fill="url(#bg)"/>
+  <circle cx="260" cy="210" r="180" fill="#74ACDF" fill-opacity="0.32"/>
+  <circle cx="980" cy="1160" r="220" fill="#FFFFFF" fill-opacity="0.22"/>
+  <rect x="60" y="60" width="1080" height="1280" rx="52" fill="url(#shine)" stroke="rgba(255,255,255,0.08)"/>
+
+  <g filter="url(#shadow)" transform="translate(0 20) scale(1.06)">
+    <g>
+  <path d="M350 320h500l-46 500-166 64-152-64-136-500z" fill="#74ACDF"/>
+  <path d="M350 320h500l-16 92H366l-16-92z" fill="#FFFFFF"/>
+  <path d="M596 320v564" stroke="#f4f1de" stroke-opacity="0.35" stroke-width="10"/>
+  <path d="M412 468h110" stroke="#fff" stroke-opacity="0.16" stroke-width="16" stroke-linecap="round"/>
+  <path d="M680 468h110" stroke="#fff" stroke-opacity="0.16" stroke-width="16" stroke-linecap="round"/>
+</g>
+  </g>
+
+  <g opacity="0.95">
+    <text x="100" y="1080" fill="#F6F7FB" font-family="Arial, sans-serif" font-size="54" font-weight="700">Argentine</text>
+    <text x="100" y="1148" fill="#D7B755" font-family="Arial, sans-serif" font-size="88" font-weight="800">Short Argentine 2025/26</text>
+    <text x="100" y="1220" fill="#B6BDC8" font-family="Arial, sans-serif" font-size="34" letter-spacing="8">SHORTS</text>
+    <text x="100" y="1292" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="64" font-weight="700">48,01 EUR</text>
+  </g>
+
+  <g opacity="0.16">
+    <circle cx="1010" cy="210" r="96" fill="#f4f1de"/>
+    <path d="M958 210l52-30 52 30-15 58 45 38-59 4-23 55-23-55-59-4 45-38-15-58z" fill="#fff"/>
+  </g>
+</svg>

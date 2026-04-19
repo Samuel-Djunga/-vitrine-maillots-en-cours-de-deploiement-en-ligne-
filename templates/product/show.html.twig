@@ -1,0 +1,317 @@
+{# templates/product/show.html.twig #}
+{% extends 'base.html.twig' %}
+{% block title %}{{ product.name }} — VITRINE-MAILLOTS{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+/* ── Product show responsive ── */
+@media (max-width: 400px) {
+    .product-qty-cart {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+    .product-qty-cart > div {
+        justify-content: space-between;
+    }
+    .product-qty-cart > button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+@media (max-width: 575px) {
+    .product-card-sizes .size-tag {
+        padding: 3px 6px;
+        font-size: .68rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+
+    {# Breadcrumb #}
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb" style="background:none;padding:0;font-family:var(--font-heading);font-size:.8rem;--bs-breadcrumb-divider-color:rgba(232,234,240,0.3);--bs-breadcrumb-item-active-color:var(--vm-gold)">
+            <li class="breadcrumb-item"><a href="{{ path('app_home') }}" style="color:var(--vm-text-muted);text-decoration:none">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_category', {slug: product.category.slug}) }}" style="color:var(--vm-text-muted);text-decoration:none">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name|slice(0,40) }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+
+        {# ── Image produit ── #}
+        <div class="col-12 col-lg-6">
+            <div style="background:linear-gradient(135deg,var(--vm-dark-4),#0e1f15);border-radius:16px;overflow:hidden;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.07);position:relative" id="mainImageWrap">
+                {% if product.image %}
+                    <img src="{{ asset(product.image) }}" alt="{{ product.name }}"
+                         id="mainImage"
+                         style="width:100%;height:100%;object-fit:cover;transition:transform .4s ease">
+                {% else %}
+                    <svg width="65%" viewBox="0 0 120 140" fill="none">
+                        {% if product.colors|length >= 2 %}
+                        <path d="M22 22 L2 52 L28 58 L28 122 L92 122 L92 58 L118 52 L98 22 L74 36 Q60 46 46 36 Z"
+                              fill="{{ product.colors[0] }}33" stroke="{{ product.colors[0] }}88" stroke-width="2"/>
+                        <path d="M46 36 Q60 46 74 36 L80 22 Q60 30 40 22 Z" fill="{{ product.colors[1] }}66"/>
+                        {% else %}
+                        <path d="M22 22 L2 52 L28 58 L28 122 L92 122 L92 58 L118 52 L98 22 L74 36 Q60 46 46 36 Z"
+                              fill="rgba(212,175,55,0.15)" stroke="rgba(212,175,55,0.5)" stroke-width="2"/>
+                        {% endif %}
+                        <text x="60" y="85" text-anchor="middle"
+                              fill="rgba(212,175,55,0.5)" font-size="9"
+                              font-family="Bebas Neue, serif" letter-spacing="1">
+                            {{ product.clubName|upper }}
+                        </text>
+                    </svg>
+                {% endif %}
+
+                {# Badge promo flottant #}
+                {% if product.discountPercent %}
+                <div style="position:absolute;top:16px;left:16px;background:#e74c3c;color:#fff;font-family:var(--font-heading);font-weight:700;font-size:.95rem;letter-spacing:1px;padding:6px 14px;border-radius:7px">
+                    -{{ product.discountPercent }}%
+                </div>
+                {% endif %}
+
+                {# Badge stock #}
+                <div style="position:absolute;bottom:16px;right:16px;background:{{ product.isInStock ? 'rgba(46,204,113,0.15)' : 'rgba(231,76,60,0.15)' }};border:1px solid {{ product.isInStock ? 'rgba(46,204,113,0.35)' : 'rgba(231,76,60,0.35)' }};border-radius:6px;padding:4px 12px;font-family:var(--font-heading);font-size:.75rem;font-weight:600;letter-spacing:1px;color:{{ product.isInStock ? '#2ecc71' : '#e74c3c' }}">
+                    {{ product.isInStock ? '✓ En stock' : '✗ Rupture de stock' }}
+                </div>
+            </div>
+
+            {# Miniatures couleurs si plusieurs images #}
+            {% if product.colors|length > 1 %}
+            <div class="d-flex gap-2 mt-3 justify-content-center">
+                {% for color in product.colors %}
+                <div style="width:28px;height:28px;border-radius:50%;background:{{ color }};border:2px solid rgba(255,255,255,0.2);cursor:pointer;transition:transform .2s"
+                     title="{{ color }}"
+                     onmouseover="this.style.transform='scale(1.2)'"
+                     onmouseout="this.style.transform='scale(1)'">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        {# ── Infos produit ── #}
+        <div class="col-12 col-lg-6">
+
+            {# Club + catégorie #}
+            <div class="product-header d-flex align-items-center gap-2 mb-2">
+                <span style="font-family:var(--font-heading);font-size:.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--vm-gold)">
+                    {{ product.clubName ?? product.category.name }}
+                </span>
+                {% if product.version %}
+                <span class="product-version-badge" style="background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.25);border-radius:4px;padding:2px 8px;font-family:var(--font-heading);font-size:.68rem;font-weight:600;letter-spacing:1px;color:var(--vm-gold)">
+                    {{ product.version|capitalize }}
+                </span>
+                {% endif %}
+                {% if product.clubType %}
+                <span style="background:rgba(255,255,255,0.06);border-radius:4px;padding:2px 8px;font-family:var(--font-heading);font-size:.68rem;color:var(--vm-text-muted)">
+                    {{ product.clubType == 'club' ? '🏟 Club' : '🌍 Nation' }}
+                </span>
+                {% endif %}
+            </div>
+
+            <h1 style="font-family:var(--font-heading);font-size:clamp(1.5rem,3vw,2rem);font-weight:700;color:var(--vm-text);line-height:1.25;margin-bottom:1.25rem">
+                {{ product.name }}
+            </h1>
+
+            {# Prix #}
+            <div class="d-flex align-items-baseline gap-3 mb-4">
+                <span style="font-family:var(--font-display);font-size:2.5rem;color:var(--vm-gold);letter-spacing:2px;line-height:1">
+                    {{ product.price|number_format(2,',',' ') }} €
+                </span>
+                {% if product.originalPrice %}
+                <span style="font-size:1.1rem;color:var(--vm-text-muted);text-decoration:line-through">
+                    {{ product.originalPrice|number_format(2,',',' ') }} €
+                </span>
+                <span style="background:#e74c3c;color:#fff;font-family:var(--font-heading);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:5px">
+                    -{{ product.discountPercent }}%
+                </span>
+                {% endif %}
+            </div>
+
+            {# Description #}
+            {% if product.description %}
+            <p style="color:var(--vm-text-muted);font-size:.9rem;line-height:1.75;margin-bottom:1.5rem;border-left:3px solid rgba(212,175,55,0.35);padding-left:1rem">
+                {{ product.description }}
+            </p>
+            {% endif %}
+
+            {# Sélection taille #}
+            {% if product.sizes %}
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label style="font-family:var(--font-heading);font-weight:700;font-size:.8rem;letter-spacing:1.5px;text-transform:uppercase;color:rgba(232,234,240,0.65)">
+                        Taille
+                    </label>
+                    <button style="background:none;border:none;color:var(--vm-gold);font-size:.78rem;font-family:var(--font-heading);cursor:pointer;text-decoration:underline" type="button">
+                        Guide des tailles
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap gap-2" id="sizeSelector">
+                    {% for size in product.sizes %}
+                    <button type="button"
+                            class="size-select-btn"
+                            data-size="{{ size }}"
+                            onclick="selectSize(this, '{{ size }}')"
+                            style="min-width:50px;padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);color:var(--vm-text);font-family:var(--font-heading);font-weight:600;font-size:.85rem;cursor:pointer;transition:all .2s">
+                        {{ size }}
+                    </button>
+                    {% endfor %}
+                </div>
+                <div id="sizeError" style="color:#e74c3c;font-size:.78rem;margin-top:5px;display:none">
+                    Veuillez sélectionner une taille
+                </div>
+            </div>
+            {% endif %}
+
+            {# Quantité + Ajout panier #}
+            <div class="d-flex gap-3 align-items-center mb-4 product-qty-cart" style="flex-wrap:wrap">
+                {# Quantité #}
+                <div style="display:flex;align-items:center;gap:0;border:1px solid rgba(255,255,255,0.2);border-radius:8px;overflow:hidden">
+                    <button onclick="changeQtyLocal(-1)"
+                            style="width:40px;height:48px;background:rgba(255,255,255,0.05);border:none;color:var(--vm-text);font-size:1.2rem;cursor:pointer;transition:background .2s"
+                            onmouseover="this.style.background='rgba(212,175,55,0.1)'"
+                            onmouseout="this.style.background='rgba(255,255,255,0.05)'">−</button>
+                    <span id="qtyDisplay" style="width:40px;text-align:center;font-family:var(--font-heading);font-weight:700;font-size:1rem;color:var(--vm-text)">1</span>
+                    <button onclick="changeQtyLocal(1)"
+                            style="width:40px;height:48px;background:rgba(255,255,255,0.05);border:none;color:var(--vm-text);font-size:1.2rem;cursor:pointer;transition:background .2s"
+                            onmouseover="this.style.background='rgba(212,175,55,0.1)'"
+                            onmouseout="this.style.background='rgba(255,255,255,0.05)'">+</button>
+                </div>
+
+                <button onclick="addProductToCart({{ product.id }})"
+                        class="btn-vm-gold"
+                        style="flex:1;justify-content:center;font-size:1rem;padding:.85rem 1.5rem"
+                        {% if not product.isInStock %}disabled style="opacity:.5;cursor:not-allowed"{% endif %}>
+                    <i class="fas fa-bag-shopping"></i>
+                    {{ product.isInStock ? 'Ajouter au panier' : 'Rupture de stock' }}
+                </button>
+            </div>
+
+            {# Garanties mini #}
+            <div style="background:var(--vm-dark-3);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:1rem">
+                <div class="d-flex flex-wrap gap-3">
+                    <div style="display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--vm-text-muted)">
+                        <i class="fas fa-truck-fast" style="color:var(--vm-gold)"></i> Livraison gratuite dès 80€
+                    </div>
+                    <div style="display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--vm-text-muted)">
+                        <i class="fas fa-arrow-rotate-left" style="color:var(--vm-gold)"></i> Retours 30 jours
+                    </div>
+                    <div style="display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--vm-text-muted)">
+                        <i class="fas fa-shield-check" style="color:var(--vm-gold)"></i> Paiement sécurisé
+                    </div>
+                    <div style="display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--vm-text-muted)">
+                        <i class="fas fa-certificate" style="color:var(--vm-gold)"></i> 100% officiel
+                    </div>
+                </div>
+            </div>
+
+            {# Stock info #}
+            <div style="margin-top:.75rem;font-size:.78rem;color:var(--vm-text-muted)">
+                <i class="fas fa-warehouse me-1"></i>
+                Stock disponible : <strong style="color:{{ product.stock > 10 ? '#2ecc71' : (product.stock > 0 ? '#f39c12' : '#e74c3c') }}">{{ product.stock }} article{{ product.stock > 1 ? 's' : '' }}</strong>
+            </div>
+        </div>
+    </div>
+
+    {# ── Produits associés ── #}
+    {% if related is not empty %}
+    <div class="mt-6" style="margin-top:5rem">
+        <div class="section-eyebrow">Vous aimerez aussi</div>
+        <h2 class="section-title" style="font-size:clamp(1.8rem,4vw,2.5rem)">PRODUITS SIMILAIRES</h2>
+        <div class="section-divider left"></div>
+        <div class="row g-4">
+            {% for rel in related|slice(0,4) %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="product-card">
+                    <div class="product-card-img-wrap">
+                        {% if rel.image %}
+                            <img src="{{ asset(rel.image) }}" alt="{{ rel.name }}" class="product-card-img" loading="lazy">
+                        {% else %}
+                            <div class="product-card-placeholder" style="height:200px">
+                                <i class="fas fa-tshirt" style="font-size:3rem;color:rgba(212,175,55,0.2)"></i>
+                            </div>
+                        {% endif %}
+                        {% if rel.discountPercent %}<span class="badge-discount">-{{ rel.discountPercent }}%</span>{% endif %}
+                    </div>
+                    <div class="product-card-body">
+                        <div class="product-card-club">{{ rel.clubName }}</div>
+                        <div class="product-card-name">{{ rel.name }}</div>
+                        <div class="product-card-price">
+                            <span class="price-current">{{ rel.price|number_format(2,',',' ') }} €</span>
+                            {% if rel.originalPrice %}<span class="price-original">{{ rel.originalPrice|number_format(2,',',' ') }} €</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="product-card-footer">
+                        <button class="btn-add-to-cart" onclick="addToCart({{ rel.id }})">
+                            <i class="fas fa-bag-shopping me-1"></i>Ajouter
+                        </button>
+                        <span class="detail-eye-badge">&#128073; Voir detail</span>
+                        <a href="{{ path('app_product_show', {slug: rel.slug}) }}" class="btn-view-product">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+let selectedSize = null;
+let currentQty   = 1;
+const maxQty     = {{ product.stock }};
+
+function selectSize(btn, size) {
+    document.querySelectorAll('.size-select-btn').forEach(b => {
+        b.style.borderColor  = 'rgba(255,255,255,0.2)';
+        b.style.background   = 'rgba(255,255,255,0.05)';
+        b.style.color        = 'var(--vm-text)';
+    });
+    btn.style.borderColor = 'var(--vm-gold)';
+    btn.style.background  = 'rgba(212,175,55,0.15)';
+    btn.style.color       = 'var(--vm-gold)';
+    selectedSize = size;
+    document.getElementById('sizeError').style.display = 'none';
+}
+
+function changeQtyLocal(delta) {
+    currentQty = Math.max(1, Math.min(maxQty, currentQty + delta));
+    document.getElementById('qtyDisplay').textContent = currentQty;
+}
+
+async function addProductToCart(id) {
+    if (maxQty <= 0) {
+        if (window.showToast) {
+            window.showToast('Produit en rupture de stock.', 'error');
+        }
+        return;
+    }
+
+    const hasSizes = document.getElementById('sizeSelector');
+    if (hasSizes && !selectedSize) {
+        document.getElementById('sizeError').style.display = 'block';
+        document.getElementById('sizeSelector').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+    }
+    await addToCart(id, currentQty, selectedSize);
+}
+
+// Image hover effect
+const img = document.getElementById('mainImage');
+if (img) {
+    img.addEventListener('mouseover', () => img.style.transform = 'scale(1.04)');
+    img.addEventListener('mouseout',  () => img.style.transform = 'scale(1)');
+}
+</script>
+{% endblock %}

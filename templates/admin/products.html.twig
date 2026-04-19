@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Produits - VITRINE-MAILLOTS{% endblock %}
+
+{% block body %}
+<section class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="section-eyebrow">Administration</div>
+            <h1 class="section-title">Produits</h1>
+            <div class="section-divider left"></div>
+        </div>
+        <a href="{{ path('app_admin_dashboard') }}" class="btn-vm-outline small-btn">Dashboard</a>
+    </div>
+
+    <div class="flash-vm" style="overflow-x:auto;">
+        <table class="table table-dark table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Categorie</th>
+                    <th>Prix</th>
+                    <th>Stock</th>
+                    <th>Actif</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>{{ product.id }}</td>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category ? product.category.name : 'N/A' }}</td>
+                        <td>{{ product.price|number_format(2, ',', ' ') }} EUR</td>
+                        <td>{{ product.stock }}</td>
+                        <td>
+                            {% if product.isActive %}
+                                <span class="badge text-bg-success">Oui</span>
+                            {% else %}
+                                <span class="badge text-bg-danger">Non</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center">Aucun produit.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

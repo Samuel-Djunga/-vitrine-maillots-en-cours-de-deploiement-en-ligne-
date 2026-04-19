@@ -1,0 +1,85 @@
+{# templates/emails/order_confirmation.html.twig #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body { margin:0; padding:0; background:#07090d; font-family:'Segoe UI',Arial,sans-serif; color:#e8eaf0; }
+    .wrapper { max-width:620px; margin:0 auto; padding:30px 20px; }
+    .header { text-align:center; padding:30px; background:linear-gradient(135deg,#0f141c,#1e2836); border-radius:14px 14px 0 0; border:1px solid rgba(212,175,55,0.2); border-bottom:none; }
+    .logo { font-family:'Bebas Neue',Arial; font-size:2rem; letter-spacing:3px; color:#D4AF37; }
+    .body { background:#161e2a; border:1px solid rgba(212,175,55,0.15); border-top:none; border-bottom:none; padding:30px; }
+    .footer { background:#0f141c; border:1px solid rgba(212,175,55,0.1); border-top:none; border-radius:0 0 14px 14px; padding:20px; text-align:center; }
+    .order-ref { background:rgba(212,175,55,0.12); border:1px solid rgba(212,175,55,0.3); border-radius:8px; padding:12px 20px; text-align:center; margin:20px 0; }
+    .order-ref span { font-size:1.3rem; font-weight:700; color:#D4AF37; letter-spacing:2px; }
+    table { width:100%; border-collapse:collapse; margin:16px 0; }
+    th { background:rgba(212,175,55,0.1); color:#D4AF37; font-size:.8rem; letter-spacing:2px; text-transform:uppercase; padding:10px 12px; text-align:left; }
+    td { padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.06); font-size:.875rem; color:#e8eaf0; }
+    .total-row td { font-weight:700; font-size:1rem; color:#D4AF37; border-bottom:none; border-top:2px solid rgba(212,175,55,0.3); }
+    .btn-email { display:inline-block; background:linear-gradient(135deg,#D4AF37,#9A7C1A); color:#07090d; text-decoration:none; padding:12px 32px; border-radius:8px; font-weight:700; font-size:.9rem; letter-spacing:2px; text-transform:uppercase; margin:16px 0; }
+    .info-label { font-size:.75rem; text-transform:uppercase; letter-spacing:2px; color:#D4AF37; opacity:.75; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="header">
+        <div class="logo">⚽ VITRINE-MAILLOTS</div>
+        <p style="color:rgba(232,234,240,0.6);font-size:.85rem;margin:8px 0 0">Collection Officielle de Football</p>
+    </div>
+    <div class="body">
+        <h2 style="font-size:1.4rem;margin-bottom:8px">Merci {{ order.user.firstName }} !</h2>
+        <p style="color:rgba(232,234,240,0.65);line-height:1.7">
+            Votre commande a été confirmée et est en cours de traitement.<br>
+            Vous recevrez un email dès qu'elle sera expédiée.
+        </p>
+
+        <div class="order-ref">
+            <div style="font-size:.72rem;letter-spacing:3px;color:rgba(212,175,55,0.7);text-transform:uppercase;margin-bottom:4px">Numéro de commande</div>
+            <span>{{ order.reference }}</span>
+        </div>
+
+        <table>
+            <thead><tr>
+                <th>Article</th><th>Qté</th><th style="text-align:right">Prix</th>
+            </tr></thead>
+            <tbody>
+            {% for item in order.items %}
+            <tr>
+                <td>{{ item.productName }}{% if item.size %} <span style="color:rgba(232,234,240,.5)">({{ item.size }})</span>{% endif %}</td>
+                <td>{{ item.quantity }}</td>
+                <td style="text-align:right">{{ item.subtotal|number_format(2,',',' ') }} €</td>
+            </tr>
+            {% endfor %}
+            <tr><td colspan="2" style="text-align:right;color:rgba(232,234,240,.65)">Livraison</td>
+                <td style="text-align:right">{{ order.shippingCost == '0.00' ? 'Gratuite' : order.shippingCost ~ ' €' }}</td></tr>
+            <tr class="total-row"><td colspan="2">TOTAL</td><td style="text-align:right">{{ order.total|number_format(2,',',' ') }} €</td></tr>
+            </tbody>
+        </table>
+
+        <div style="background:rgba(255,255,255,0.04);border-radius:8px;padding:16px;margin-top:16px">
+            <div class="info-label">Adresse de livraison</div>
+            <div style="margin-top:8px;line-height:1.8;font-size:.875rem">
+                {{ order.shippingFirstName }} {{ order.shippingLastName }}<br>
+                {{ order.shippingAddress }}<br>
+                {{ order.shippingPostalCode }} {{ order.shippingCity }}, {{ order.shippingCountry }}
+            </div>
+        </div>
+
+        <div style="text-align:center;margin-top:24px">
+            <a href="{{ app_url }}/commande/suivi/{{ order.reference }}" class="btn-email">
+                Suivre ma commande →
+            </a>
+        </div>
+    </div>
+    <div class="footer">
+        <p style="color:rgba(232,234,240,0.35);font-size:.78rem;margin:0">
+            © {{ "now"|date("Y") }} VITRINE-MAILLOTS · Contact : contact@vitrine-maillots.fr
+        </p>
+        <p style="color:rgba(232,234,240,0.25);font-size:.72rem;margin:6px 0 0">
+            Retours gratuits sous 30 jours · Service client 9h-18h
+        </p>
+    </div>
+</div>
+</body>
+</html>

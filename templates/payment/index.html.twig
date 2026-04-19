@@ -1,0 +1,257 @@
+{% extends 'base.html.twig' %}
+{% block title %}Paiement {{ order.reference }} — VITRINE-MAILLOTS{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    #payment-element-wrap {
+        background: #1a2233;
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 10px;
+        padding: 14px 16px;
+        min-height: 52px;
+        transition: border-color .2s, box-shadow .2s;
+    }
+    #payment-element-wrap.focused {
+        border-color: rgba(212,175,55,0.6);
+        box-shadow: 0 0 0 3px rgba(212,175,55,0.12);
+    }
+    #card-errors {
+        min-height: 20px;
+        margin-top: 10px;
+        font-size: .85rem;
+        color: #ff8e86;
+    }
+    .pay-label {
+        display: block;
+        font-family: var(--font-heading);
+        font-size: .8rem;
+        font-weight: 600;
+        letter-spacing: .5px;
+        color: var(--vm-text-muted);
+        margin-bottom: 6px;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5" style="max-width:900px">
+    <div class="mb-4">
+        <div class="section-eyebrow">Paiement sécurisé</div>
+        <h1 class="section-title" style="font-size:clamp(1.8rem,4vw,2.8rem)">FINALISER MA COMMANDE</h1>
+        <div class="section-divider left"></div>
+    </div>
+
+    <div class="row g-4">
+
+        {# ── Colonne paiement ── #}
+        <div class="col-12 col-lg-7">
+            <div style="background:var(--vm-dark-3);border:1px solid rgba(212,175,55,0.18);border-radius:14px;padding:1.5rem">
+
+                <div class="d-flex align-items-center gap-2 mb-4" style="color:var(--vm-text-muted);font-size:.85rem">
+                    <i class="fas fa-lock" style="color:var(--vm-gold)"></i>
+                    Données bancaires protégées par Stripe — SSL 256-bit
+                </div>
+
+                {% if not stripe_client_secret %}
+                    <div style="background:rgba(255,100,100,0.12);border:1px solid rgba(255,100,100,0.3);border-radius:10px;padding:1rem;color:#ff8e86;margin-bottom:1rem">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Session de paiement expirée.
+                    </div>
+                    <a href="{{ path('app_checkout') }}" class="btn-vm-gold">
+                        <i class="fas fa-arrow-left me-2"></i>Retour au checkout
+                    </a>
+                {% else %}
+
+                    <div class="d-flex gap-2 mb-3 align-items-center">
+                        <span style="font-size:.75rem;color:var(--vm-text-muted)">Cartes acceptées :</span>
+                        <span style="background:rgba(255,255,255,0.06);border-radius:4px;padding:2px 6px;font-size:.75rem">Visa</span>
+                        <span style="background:rgba(255,255,255,0.06);border-radius:4px;padding:2px 6px;font-size:.75rem">Mastercard</span>
+                        <span style="background:rgba(255,255,255,0.06);border-radius:4px;padding:2px 6px;font-size:.75rem">Amex</span>
+                    </div>
+
+                    <form id="payment-form" novalidate>
+                        <label class="pay-label">Informations de paiement</label>
+                        <div id="payment-element-wrap">
+                            <div id="payment-element"></div>
+                        </div>
+                        <div id="card-errors" role="alert"></div>
+
+                        <button id="pay-button" type="submit" class="btn-vm-gold w-100 justify-content-center"
+                                style="margin-top:1.25rem;font-size:1rem;padding:.95rem">
+                            <i class="fas fa-credit-card me-2"></i>
+                            Payer {{ order.total|number_format(2, ',', ' ') }} €
+                        </button>
+
+                        <p style="font-size:.75rem;color:var(--vm-text-muted);text-align:center;margin-top:.75rem">
+                            <i class="fas fa-shield-check me-1" style="color:var(--vm-gold)"></i>
+                            Paiement 3D Secure — vos données ne transitent jamais par nos serveurs
+                        </p>
+                    </form>
+
+                    {# Formulaire caché pour soumettre le payment intent vers le contrôleur #}
+                    <form id="confirm-form" method="post"
+                          action="{{ path('app_payment_success', {reference: order.reference}) }}"
+                          style="display:none">
+                        <input type="hidden" name="payment_intent_id" id="payment_intent_id">
+                    </form>
+
+                {% endif %}
+            </div>
+        </div>
+
+        {# ── Colonne récapitulatif ── #}
+        <div class="col-12 col-lg-5">
+            <div style="background:var(--vm-dark-3);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:1.25rem;position:sticky;top:90px">
+                <h2 style="font-family:var(--font-heading);font-size:1rem;color:var(--vm-gold);letter-spacing:1.5px;margin-bottom:.75rem">
+                    <i class="fas fa-receipt me-2"></i>RÉCAPITULATIF
+                </h2>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span style="color:var(--vm-text-muted)">Référence</span>
+                    <strong>{{ order.reference }}</strong>
+                </div>
+
+                {% for item in order.items %}
+                <div class="d-flex justify-content-between py-1"
+                     style="border-top:1px solid rgba(255,255,255,0.05);font-size:.85rem">
+                    <span style="color:var(--vm-text-muted)">{{ item.productName }} ×{{ item.quantity }}</span>
+                    <span>{{ item.lineTotal|number_format(2,',',' ') }} €</span>
+                </div>
+                {% endfor %}
+
+                {% if order.shippingCost > 0 %}
+                <div class="d-flex justify-content-between py-1"
+                     style="border-top:1px solid rgba(255,255,255,0.05);font-size:.85rem">
+                    <span style="color:var(--vm-text-muted)">Livraison {{ order.shippingMethod }}</span>
+                    <span>{{ order.shippingCost|number_format(2,',',' ') }} €</span>
+                </div>
+                {% else %}
+                <div class="d-flex justify-content-between py-1"
+                     style="border-top:1px solid rgba(255,255,255,0.05);font-size:.85rem">
+                    <span style="color:var(--vm-text-muted)">Livraison</span>
+                    <span style="color:#2ecc71">Gratuite</span>
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between mt-2 pt-2"
+                     style="border-top:2px solid rgba(212,175,55,0.25)">
+                    <span style="font-family:var(--font-heading);font-weight:700">TOTAL</span>
+                    <span style="font-family:var(--font-display);font-size:1.5rem;color:var(--vm-gold)">
+                        {{ order.total|number_format(2, ',', ' ') }} €
+                    </span>
+                </div>
+
+                <div class="mt-3 pt-2"
+                     style="border-top:1px solid rgba(255,255,255,0.06);font-size:.8rem;color:var(--vm-text-muted)">
+                    <div class="mb-1">
+                        <i class="fas fa-truck me-2" style="color:var(--vm-gold)"></i>
+                        {{ order.shippingFirstName }} {{ order.shippingLastName }}
+                    </div>
+                    <div style="padding-left:1.25rem">
+                        {{ order.shippingAddress }}<br>
+                        {{ order.shippingPostalCode }} {{ order.shippingCity }}, {{ order.shippingCountry }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>{# /row #}
+</div>{# /container #}
+
+{% if stripe_client_secret %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+(function () {
+    'use strict';
+
+    const stripe = Stripe('{{ stripe_public_key|e('js') }}');
+    const elements = stripe.elements({
+        clientSecret: '{{ stripe_client_secret|e('js') }}',
+        appearance: {
+            theme: 'night',
+            variables: {
+                colorPrimary: '#d4af37',
+                colorBackground: '#1a2233',
+                colorText: '#eef2f7',
+                colorDanger: '#ff8e86',
+                fontFamily: 'Exo 2, Helvetica, sans-serif',
+                borderRadius: '10px'
+            }
+        }
+    });
+
+    const paymentElement = elements.create('payment', {
+        layout: 'tabs',
+        defaultValues: {
+            billingDetails: {
+                name: '{{ ((order.shippingFirstName ?? "")|trim ~ " " ~ (order.shippingLastName ?? "")|trim)|trim|e('js') }}',
+                email: '{{ app.user.email|e('js') }}'
+            }
+        }
+    });
+
+    paymentElement.mount('#payment-element');
+
+    /* Focus ring visuel */
+    const wrap = document.getElementById('payment-element-wrap');
+    paymentElement.on('focus', () => wrap.classList.add('focused'));
+    paymentElement.on('blur',  () => wrap.classList.remove('focused'));
+
+    /* Messages d'erreur inline */
+    const errEl = document.getElementById('card-errors');
+    paymentElement.on('change', ({ error }) => {
+        errEl.textContent = error ? error.message : '';
+    });
+
+    /* Soumission */
+    const form    = document.getElementById('payment-form');
+    const btn     = document.getElementById('pay-button');
+    const btnLabel = '<i class="fas fa-credit-card me-2"></i>Payer {{ order.total|number_format(2, ",", " ") }} €';
+
+    function resetBtn() {
+        btn.disabled = false;
+        btn.innerHTML = btnLabel;
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Traitement en cours…';
+        errEl.textContent = '';
+
+        let error, paymentIntent;
+        try {
+            ({ error, paymentIntent } = await stripe.confirmPayment({
+                elements,
+                redirect: 'if_required'
+            }));
+        } catch (networkErr) {
+            errEl.textContent = 'Erreur réseau. Vérifiez votre connexion et réessayez.';
+            resetBtn();
+            return;
+        }
+
+        if (error) {
+            errEl.textContent = error.message || 'Paiement refusé. Vérifiez vos informations.';
+            resetBtn();
+            return;
+        }
+
+        if (paymentIntent &&
+            (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')) {
+            document.getElementById('payment_intent_id').value = paymentIntent.id;
+            document.getElementById('confirm-form').submit();
+            return;
+        }
+
+        /* Statut inattendu (requires_payment_method, etc.) — champs toujours actifs */
+        errEl.textContent = 'Paiement incomplet. Vérifiez vos informations et réessayez.';
+        resetBtn();
+    });
+
+}());
+</script>
+{% endif %}
+
+{% endblock %}
+

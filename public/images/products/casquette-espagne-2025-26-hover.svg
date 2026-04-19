@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1400" viewBox="0 0 1200 1400" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="120" y1="80" x2="1040" y2="1260" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#09111a"/>
+      <stop offset="0.45" stop-color="#0d1622"/>
+      <stop offset="1" stop-color="#070b12"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="220" y1="180" x2="960" y2="1120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#AA151B" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#F1BF00" stop-opacity="0.10"/>
+    </linearGradient>
+    <filter id="shadow" x="0" y="0" width="1200" height="1400">
+      <feDropShadow dx="0" dy="30" stdDeviation="40" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="1400" rx="64" fill="url(#bg)"/>
+  <circle cx="260" cy="210" r="180" fill="#AA151B" fill-opacity="0.32"/>
+  <circle cx="980" cy="1160" r="220" fill="#F1BF00" fill-opacity="0.22"/>
+  <rect x="60" y="60" width="1080" height="1280" rx="52" fill="url(#shine)" stroke="rgba(255,255,255,0.08)"/>
+
+  <g filter="url(#shadow)" transform="translate(0 20) scale(1.06)">
+    <g>
+  <path d="M338 548c18-164 136-266 262-266 136 0 252 88 262 266-56-50-160-78-262-78s-206 28-262 78z" fill="#AA151B"/>
+  <path d="M360 540c40-108 126-168 240-168 116 0 202 60 240 168-48-30-118-46-240-46s-192 16-240 46z" fill="#fff" fill-opacity="0.09"/>
+  <path d="M320 588c84-74 188-112 280-112s196 38 280 112c-24 32-62 54-110 64-54 12-112 16-170 16s-116-4-170-16c-48-10-86-32-110-64z" fill="#F1BF00"/>
+  <path d="M336 600c52 38 152 62 264 62s212-24 264-62" stroke="#fff" stroke-opacity="0.18" stroke-width="9" stroke-linecap="round"/>
+  <path d="M430 706c72-28 142-42 170-42s98 14 170 42c-30 30-96 52-170 52s-140-22-170-52z" fill="#f4f1de" fill-opacity="0.9"/>
+  <path d="M388 688c48 34 120 54 212 54s164-20 212-54" stroke="#fff" stroke-opacity="0.16" stroke-width="8" stroke-linecap="round"/>
+  <path d="M456 498h288" stroke="#fff" stroke-opacity="0.24" stroke-width="12" stroke-linecap="round"/>
+  <path d="M482 526h236" stroke="#f4f1de" stroke-opacity="0.4" stroke-width="6" stroke-linecap="round"/>
+
+  <path d="M520 392h160a22 22 0 0 1 22 22v64a22 22 0 0 1-22 22H520a22 22 0 0 1-22-22v-64a22 22 0 0 1 22-22z" fill="rgba(0,0,0,0.28)" stroke="#f4f1de" stroke-opacity="0.55" stroke-width="4"/>
+  <text x="600" y="454" text-anchor="middle" fill="#ffffff" fill-opacity="0.88" font-family="Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="2">VM</text>
+
+  <path d="M396 610l28 20" stroke="#fff" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+  <path d="M438 630l28 20" stroke="#fff" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+  <path d="M480 646l28 20" stroke="#fff" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+  <path d="M692 646l28 20" stroke="#fff" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+  <path d="M734 630l28 20" stroke="#fff" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+  <path d="M776 610l28 20" stroke="#fff" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+</g>
+  </g>
+
+  <g opacity="0.95">
+    <text x="100" y="1080" fill="#F6F7FB" font-family="Arial, sans-serif" font-size="54" font-weight="700">Espagne</text>
+    <text x="100" y="1148" fill="#D7B755" font-family="Arial, sans-serif" font-size="88" font-weight="800">Casquette Espagne Signature 2025/26</text>
+    <text x="100" y="1220" fill="#B6BDC8" font-family="Arial, sans-serif" font-size="34" letter-spacing="8">ACCESSOIRES</text>
+    <text x="100" y="1292" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="64" font-weight="700">19,92 EUR</text>
+  </g>
+
+  <g opacity="0.16">
+    <circle cx="1010" cy="210" r="96" fill="#f4f1de"/>
+    <path d="M958 210l52-30 52 30-15 58 45 38-59 4-23 55-23-55-59-4 45-38-15-58z" fill="#fff"/>
+  </g>
+</svg>

@@ -1,0 +1,289 @@
+{# templates/order/checkout.html.twig #}
+{% extends 'base.html.twig' %}
+{% block title %}Validation commande — VITRINE-MAILLOTS{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+/* ── Checkout steps responsive ── */
+@media (max-width: 575px) {
+    .checkout-step-conn {
+        width: clamp(12px, 3vw, 40px) !important;
+        margin-left: 3px !important;
+        margin-right: 3px !important;
+    }
+    .checkout-step-icon {
+        width: 34px !important;
+        height: 34px !important;
+        margin-bottom: 4px !important;
+    }
+    .checkout-step-lbl {
+        font-size: .6rem !important;
+        letter-spacing: 0 !important;
+    }
+}
+@media (max-width: 380px) {
+    .checkout-step-conn {
+        display: none !important;
+    }
+    .checkout-steps-bar {
+        gap: .5rem !important;
+    }
+}
+/* ── Livraison options : wrap propre ── */
+@media (max-width: 480px) {
+    .shipping-option-label {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: .5rem !important;
+    }
+    .shipping-option-price {
+        align-self: flex-end;
+    }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5" style="max-width:1100px">
+
+    {# Étapes checkout #}
+    <div class="d-flex justify-content-center align-items-center gap-0 mb-5 flex-wrap checkout-steps-bar">
+        {% for step in [
+            {num:1, label:'Panier',    icon:'fa-bag-shopping'},
+            {num:2, label:'Livraison', icon:'fa-truck'},
+            {num:3, label:'Paiement',  icon:'fa-credit-card'},
+            {num:4, label:'Confirmation', icon:'fa-check'},
+        ] %}
+        <div style="display:flex;align-items:center">
+            <div style="text-align:center">
+                <div class="checkout-step-icon" style="width:42px;height:42px;border-radius:50%;border:2px solid {{ step.num == 2 ? 'var(--vm-gold)' : (step.num < 2 ? 'rgba(46,204,113,0.6)' : 'rgba(255,255,255,0.2)') }};background:{{ step.num == 2 ? 'rgba(212,175,55,0.15)' : (step.num < 2 ? 'rgba(46,204,113,0.1)' : 'transparent') }};display:flex;align-items:center;justify-content:center;margin:0 auto 6px">
+                    <i class="fas {{ step.icon }}" style="color:{{ step.num == 2 ? 'var(--vm-gold)' : (step.num < 2 ? '#2ecc71' : 'rgba(255,255,255,0.3)') }};font-size:.85rem"></i>
+                </div>
+                <div class="checkout-step-lbl" style="font-family:var(--font-heading);font-size:.7rem;font-weight:600;letter-spacing:.5px;color:{{ step.num == 2 ? 'var(--vm-gold)' : (step.num < 2 ? '#2ecc71' : 'rgba(255,255,255,0.35)') }}">
+                    {{ step.label }}
+                </div>
+            </div>
+            {% if not loop.last %}
+            <div class="checkout-step-conn" style="width:60px;height:2px;background:{{ step.num < 2 ? 'rgba(46,204,113,0.4)' : 'rgba(255,255,255,0.1)' }};margin:0 8px;margin-bottom:22px"></div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-4">
+
+        {# ── Formulaire livraison ── #}
+        <div class="col-12 col-lg-7">
+            <div style="background:var(--vm-dark-3);border:1px solid rgba(212,175,55,0.15);border-radius:14px;padding:2rem">
+                <h2 style="font-family:var(--font-display);font-size:1.5rem;letter-spacing:2px;color:var(--vm-gold);margin-bottom:1.5rem">
+                    <i class="fas fa-truck me-2" style="font-size:1.2rem"></i>ADRESSE DE LIVRAISON
+                </h2>
+
+                {{ form_start(form, {attr: {id: 'checkoutForm', novalidate: 'novalidate'}}) }}
+
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label">{{ form_label(form.first_name) }}</label>
+                        {{ form_widget(form.first_name) }}
+                        {{ form_errors(form.first_name) }}
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label">{{ form_label(form.last_name) }}</label>
+                        {{ form_widget(form.last_name) }}
+                        {{ form_errors(form.last_name) }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">{{ form_label(form.address) }}</label>
+                        {{ form_widget(form.address) }}
+                        {{ form_errors(form.address) }}
+                    </div>
+                    <div class="col-12 col-sm-5">
+                        <label class="form-label">{{ form_label(form.postal_code) }}</label>
+                        {{ form_widget(form.postal_code) }}
+                        {{ form_errors(form.postal_code) }}
+                    </div>
+                    <div class="col-12 col-sm-7">
+                        <label class="form-label">{{ form_label(form.city) }}</label>
+                        {{ form_widget(form.city) }}
+                        {{ form_errors(form.city) }}
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label">{{ form_label(form.country) }}</label>
+                        {{ form_widget(form.country) }}
+                        {{ form_errors(form.country) }}
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label">{{ form_label(form.phone) }}</label>
+                        {{ form_widget(form.phone) }}
+                        {{ form_errors(form.phone) }}
+                    </div>
+                </div>
+
+                {# Mode de livraison #}
+                <div class="mt-4">
+                    <h3 style="font-family:var(--font-heading);font-weight:700;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;color:var(--vm-gold);margin-bottom:1rem">
+                        <i class="fas fa-shipping-fast me-2"></i>Mode de livraison
+                    </h3>
+                    <div style="display:flex;flex-direction:column;gap:.75rem">
+                        {# Standard #}
+                        <label style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:1rem 1.25rem;cursor:pointer;display:flex;align-items:center;gap:1rem;transition:all .2s" id="shippingStd" onclick="selectShipping(this,'standard')">
+                            <input type="radio" name="checkout_form[shipping_method]" value="standard" checked style="display:none">
+                            <div style="width:20px;height:20px;border-radius:50%;border:2px solid var(--vm-gold);display:flex;align-items:center;justify-content:center;flex-shrink:0" id="radioStd">
+                                <div style="width:10px;height:10px;border-radius:50%;background:var(--vm-gold)"></div>
+                            </div>
+                            <div style="flex:1">
+                                <div style="font-family:var(--font-heading);font-weight:700;font-size:.9rem">Livraison Standard</div>
+                                <div style="font-size:.78rem;color:var(--vm-text-muted)">3 à 5 jours ouvrés · Colissimo</div>
+                            </div>
+                            <div style="font-family:var(--font-display);font-size:1.1rem;color:var(--vm-gold)" id="stdPrice">
+                                {{ subtotal >= 80 ? 'GRATUIT' : '5,99 €' }}
+                            </div>
+                        </label>
+                        {# Express #}
+                        <label style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:1rem 1.25rem;cursor:pointer;display:flex;align-items:center;gap:1rem;transition:all .2s" id="shippingExp" onclick="selectShipping(this,'express')">
+                            <input type="radio" name="checkout_form[shipping_method]" value="express" style="display:none">
+                            <div style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0" id="radioExp">
+                                <div style="width:10px;height:10px;border-radius:50%;background:transparent"></div>
+                            </div>
+                            <div style="flex:1">
+                                <div style="font-family:var(--font-heading);font-weight:700;font-size:.9rem">Livraison Express <span style="background:rgba(212,175,55,0.15);color:var(--vm-gold);font-size:.68rem;padding:2px 6px;border-radius:4px;margin-left:6px">24-48h</span></div>
+                                <div style="font-size:.78rem;color:var(--vm-text-muted)">24 à 48h · DHL Express</div>
+                            </div>
+                            <div style="font-family:var(--font-display);font-size:1.1rem;color:var(--vm-text)">12,99 €</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn-vm-gold w-100 justify-content-center" style="font-size:1rem;padding:.9rem">
+                        <i class="fas fa-credit-card"></i>
+                        Continuer vers le paiement
+                    </button>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+        {# ── Récapitulatif ── #}
+        <div class="col-12 col-lg-5">
+            <div style="background:var(--vm-dark-3);border:1px solid rgba(212,175,55,0.15);border-radius:14px;padding:1.5rem;position:sticky;top:90px">
+                <h3 style="font-family:var(--font-display);font-size:1.3rem;letter-spacing:2px;color:var(--vm-gold);margin-bottom:1.25rem">
+                    VOTRE COMMANDE
+                </h3>
+
+                {# Articles #}
+                <div style="border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:1rem;margin-bottom:1rem">
+                    {% for key, item in items %}
+                    <div class="d-flex align-items-center gap-2 py-2" style="border-bottom:1px solid rgba(255,255,255,0.05)">
+                        <div style="width:48px;height:48px;background:var(--vm-dark-4);border-radius:7px;overflow:hidden;flex-shrink:0">
+                            {% if item.product.image %}
+                                <img src="{{ asset(item.product.image) }}" style="width:100%;height:100%;object-fit:cover" alt="">
+                            {% else %}
+                                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">
+                                    <i class="fas fa-tshirt" style="color:rgba(212,175,55,0.3);font-size:1.2rem"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div style="flex:1;min-width:0">
+                            <div style="font-family:var(--font-heading);font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                                {{ item.product.name }}
+                            </div>
+                            <div style="font-size:.72rem;color:var(--vm-text-muted)">
+                                Qté {{ item.quantity }}{% if item.size %} · {{ item.size }}{% endif %}
+                            </div>
+                        </div>
+                        <div style="font-family:var(--font-heading);font-weight:700;font-size:.9rem;flex-shrink:0">
+                            {{ item.subtotal|number_format(2,',',' ') }} €
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {# Totaux #}
+                <div class="d-flex justify-content-between mb-2">
+                    <span style="color:var(--vm-text-muted);font-size:.875rem">Sous-total</span>
+                    <span style="font-family:var(--font-heading);font-weight:600">{{ subtotal|number_format(2,',',' ') }} €</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span style="color:var(--vm-text-muted);font-size:.875rem">Livraison</span>
+                    <span id="checkoutShippingDisplay" style="font-family:var(--font-heading);font-weight:600;color:{{ shipping == 0 ? '#2ecc71' : 'var(--vm-text)' }}">
+                        {{ shipping == 0 ? 'Gratuite' : shipping|number_format(2,',',' ') ~ ' €' }}
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between pt-3" style="border-top:2px solid rgba(212,175,55,0.25)">
+                    <span style="font-family:var(--font-heading);font-weight:700;font-size:1.05rem">TOTAL</span>
+                    <span id="checkoutTotalDisplay" style="font-family:var(--font-display);font-size:1.8rem;color:var(--vm-gold);letter-spacing:1px">
+                        {{ (subtotal + shipping)|number_format(2,',',' ') }} €
+                    </span>
+                </div>
+
+                {% if subtotal < 80 %}
+                <div style="margin-top:.75rem;background:rgba(212,175,55,0.08);border-radius:8px;padding:.65rem;text-align:center;font-size:.78rem;color:rgba(212,175,55,0.8)">
+                    <i class="fas fa-truck-fast me-1"></i>
+                    Plus que <strong>{{ (80 - subtotal)|number_format(2,',',' ') }} €</strong> pour la livraison gratuite !
+                </div>
+                {% endif %}
+
+                <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.07)">
+                    <div class="d-flex align-items-center gap-2 mb-1" style="font-size:.75rem;color:var(--vm-text-muted)">
+                        <i class="fas fa-shield-check" style="color:var(--vm-gold)"></i>
+                        Paiement 100% sécurisé — Stripe SSL
+                    </div>
+                    <div class="d-flex align-items-center gap-2" style="font-size:.75rem;color:var(--vm-text-muted)">
+                        <i class="fas fa-arrow-rotate-left" style="color:var(--vm-gold)"></i>
+                        Retours gratuits sous 30 jours
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+const subtotal = {{ subtotal }};
+
+function selectShipping(el, method) {
+    // Reset
+    ['shippingStd','shippingExp'].forEach(id => {
+        const lab = document.getElementById(id);
+        if (lab) {
+            lab.style.borderColor = 'rgba(255,255,255,0.12)';
+            lab.style.background  = 'rgba(255,255,255,0.04)';
+        }
+    });
+    ['radioStd','radioExp'].forEach(id => {
+        const r = document.getElementById(id);
+        if (r) {
+            r.style.borderColor = 'rgba(255,255,255,0.25)';
+            r.querySelector('div').style.background = 'transparent';
+        }
+    });
+
+    // Active
+    el.style.borderColor = 'rgba(212,175,55,0.4)';
+    el.style.background  = 'rgba(212,175,55,0.05)';
+    const radioId = method === 'standard' ? 'radioStd' : 'radioExp';
+    const radio   = document.getElementById(radioId);
+    if (radio) {
+        radio.style.borderColor = 'var(--vm-gold)';
+        radio.querySelector('div').style.background = 'var(--vm-gold)';
+    }
+
+    // Mettre à jour les prix
+    const shippingCost = method === 'express' ? 12.99 : (subtotal >= 80 ? 0 : 5.99);
+    const total        = subtotal + shippingCost;
+    const sd           = document.getElementById('checkoutShippingDisplay');
+    const td           = document.getElementById('checkoutTotalDisplay');
+    if (sd) {
+        sd.textContent = shippingCost === 0 ? 'Gratuite' : shippingCost.toFixed(2).replace('.', ',') + ' €';
+        sd.style.color = shippingCost === 0 ? '#2ecc71' : 'var(--vm-text)';
+    }
+    if (td) td.textContent = total.toFixed(2).replace('.', ',') + ' €';
+}
+</script>
+{% endblock %}

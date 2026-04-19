@@ -1,0 +1,106 @@
+{# templates/order/confirmation.html.twig #}
+{% extends 'base.html.twig' %}
+{% block title %}Commande confirmée — {{ order.reference }}{% endblock %}
+
+{% block body %}
+<div class="container py-5" style="max-width:760px">
+
+    {# Success animation #}
+    <div class="text-center mb-5">
+        <div style="width:90px;height:90px;background:rgba(46,204,113,0.12);border:2px solid rgba(46,204,113,0.4);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;animation:successPop .6s cubic-bezier(.175,.885,.32,1.275) both">
+            <i class="fas fa-check" style="font-size:2.5rem;color:#2ecc71"></i>
+        </div>
+        <style>@keyframes successPop { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }</style>
+
+        <div class="section-eyebrow">Paiement accepté ✓</div>
+        <h1 class="section-title" style="font-size:clamp(2rem,5vw,3rem)">MERCI POUR VOTRE COMMANDE</h1>
+        <p style="color:var(--vm-text-muted)">
+            Numéro de commande : <strong style="color:var(--vm-gold)">{{ order.reference }}</strong>
+        </p>
+        <p style="color:var(--vm-text-muted);font-size:.875rem">
+            Un email de confirmation a été envoyé à <strong>{{ order.user.email }}</strong>
+        </p>
+    </div>
+
+    {# Suivi étapes #}
+    <div style="background:var(--vm-dark-3);border:1px solid rgba(212,175,55,0.15);border-radius:14px;padding:2rem;margin-bottom:2rem">
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--vm-gold);margin-bottom:1.5rem">
+            <i class="fas fa-route me-2"></i>Suivi de commande
+        </div>
+
+        {% set steps = [
+            {label:'Commande reçue',   icon:'fa-clipboard-check', done: true},
+            {label:'Paiement validé',   icon:'fa-credit-card',     done: order.status in ['paid','processing','shipped','delivered']},
+            {label:'En préparation',    icon:'fa-box',              done: order.status in ['processing','shipped','delivered']},
+            {label:'Expédiée',          icon:'fa-truck',            done: order.status in ['shipped','delivered']},
+            {label:'Livrée',            icon:'fa-house-circle-check',done: order.status == 'delivered'},
+        ] %}
+
+        <div class="d-flex justify-content-between align-items-start position-relative">
+            {# Barre de progression #}
+            <div style="position:absolute;top:22px;left:10%;right:10%;height:3px;background:rgba(255,255,255,0.08);border-radius:2px;z-index:0">
+                <div style="height:100%;width:{{ order.trackingProgress }}%;background:linear-gradient(to right,var(--vm-gold-dark),var(--vm-gold));border-radius:2px;transition:width 1s ease"></div>
+            </div>
+
+            {% for step in steps %}
+            <div class="text-center" style="z-index:1;flex:1">
+                <div style="width:44px;height:44px;border-radius:50%;border:2px solid {{ step.done ? 'var(--vm-gold)' : 'rgba(255,255,255,0.2)' }};background:{{ step.done ? 'rgba(212,175,55,0.15)' : 'var(--vm-dark-3)' }};display:flex;align-items:center;justify-content:center;margin:0 auto 8px;transition:all .3s">
+                    <i class="fas {{ step.icon }}" style="color:{{ step.done ? 'var(--vm-gold)' : 'rgba(255,255,255,0.3)' }};font-size:.9rem"></i>
+                </div>
+                <div style="font-family:var(--font-heading);font-size:.7rem;font-weight:600;letter-spacing:.5px;color:{{ step.done ? 'var(--vm-text)' : 'var(--vm-text-muted)' }};line-height:1.2">
+                    {{ step.label }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {# Détails commande #}
+    <div class="row g-3">
+        <div class="col-12 col-md-7">
+            <div style="background:var(--vm-dark-3);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:1.5rem">
+                <div style="font-family:var(--font-heading);font-weight:700;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--vm-gold);margin-bottom:1rem">Articles commandés</div>
+                {% for item in order.items %}
+                <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid rgba(255,255,255,0.06)">
+                    <div>
+                        <span style="font-family:var(--font-heading);font-size:.9rem">{{ item.productName }}</span>
+                        <span style="font-size:.75rem;color:var(--vm-text-muted);margin-left:6px">× {{ item.quantity }}</span>
+                        {% if item.size %}<span style="font-size:.75rem;color:var(--vm-text-muted)"> / {{ item.size }}</span>{% endif %}
+                    </div>
+                    <span style="font-family:var(--font-heading);font-weight:600">{{ item.subtotal|number_format(2,',',' ') }} €</span>
+                </div>
+                {% endfor %}
+                <div class="d-flex justify-content-between mt-2 pt-1">
+                    <span style="font-family:var(--font-heading);font-weight:700">TOTAL PAYÉ</span>
+                    <span style="font-family:var(--font-display);font-size:1.4rem;color:var(--vm-gold)">{{ order.total|number_format(2,',',' ') }} €</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-5">
+            <div style="background:var(--vm-dark-3);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:1.5rem">
+                <div style="font-family:var(--font-heading);font-weight:700;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--vm-gold);margin-bottom:1rem">Livraison</div>
+                <div style="font-size:.875rem;color:var(--vm-text-muted);line-height:1.8">
+                    <strong style="color:var(--vm-text)">{{ order.shippingFirstName }} {{ order.shippingLastName }}</strong><br>
+                    {{ order.shippingAddress }}<br>
+                    {{ order.shippingPostalCode }} {{ order.shippingCity }}<br>
+                    {{ order.shippingCountry }}
+                </div>
+                <div style="margin-top:.75rem;font-size:.8rem;color:rgba(212,175,55,.7)">
+                    <i class="fas fa-truck me-1"></i>
+                    Livraison {{ order.shippingMethod == 'express' ? 'express (24-48h)' : 'standard (3-5 jours)' }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-3 mt-4 flex-wrap justify-content-center">
+        <a href="{{ path('app_order_tracking', {reference: order.reference}) }}" class="btn-vm-gold">
+            <i class="fas fa-location-dot"></i> Suivre ma commande
+        </a>
+        <a href="{{ path('app_shop') }}" class="btn-vm-outline">
+            <i class="fas fa-bag-shopping"></i> Continuer mes achats
+        </a>
+    </div>
+
+</div>
+{% endblock %}

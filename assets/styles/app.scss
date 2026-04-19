@@ -1,0 +1,28 @@
+// assets/styles/app.scss
+// EMPLACEMENT : vitrine-maillots/assets/styles/app.scss
+
+// ── CORRECTION : "body" était souligné car il était vide (accolades vides)
+// On supprime la règle body vide et on garde uniquement du contenu utile ──────
+
+// Styles globaux supplémentaires (le design principal est dans base.html.twig)
+
+.toast-container-vm {
+    z-index: 2000;
+    position: fixed;
+    top: 84px;
+    right: 16px;
+    max-width: 380px;
+    width: 100%;
+}
+
+.section-title {
+    font-family: 'Bebas Neue', cursive;
+}
+
+.btn-vm-gold {
+    cursor: pointer;
+}
+
+.product-card-img {
+    transition: transform 0.4s ease;
+}

@@ -1,0 +1,90 @@
+{# templates/emails/shipping_notification.html.twig #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+    body { margin:0; padding:0; background:#07090d; font-family:'Segoe UI',Arial,sans-serif; color:#e8eaf0; }
+    .wrapper { max-width:600px; margin:0 auto; padding:30px 20px; }
+    .header { background:linear-gradient(135deg,#0f141c,#1e2836); border-radius:14px 14px 0 0; border:1px solid rgba(46,204,113,0.25); border-bottom:none; padding:35px 30px; text-align:center; }
+    .body { background:#161e2a; border:1px solid rgba(46,204,113,0.15); border-top:none; border-bottom:none; padding:30px; }
+    .footer { background:#0f141c; border:1px solid rgba(255,255,255,0.07); border-top:none; border-radius:0 0 14px 14px; padding:18px; text-align:center; }
+    .cta-btn { display:inline-block; background:linear-gradient(135deg,#2ecc71,#1a7a40); color:#fff; text-decoration:none; padding:13px 32px; border-radius:9px; font-weight:700; font-size:.9rem; letter-spacing:1.5px; text-transform:uppercase; margin:16px 0; }
+    .tracking-box { background:rgba(46,204,113,0.08); border:1px solid rgba(46,204,113,0.25); border-radius:10px; padding:16px 20px; text-align:center; margin:20px 0; }
+    .steps { display:flex; justify-content:space-between; margin:20px 0; }
+    .step { text-align:center; flex:1; }
+    .step-dot { width:32px; height:32px; border-radius:50%; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; font-size:.85rem; }
+    .step-done { background:rgba(46,204,113,0.15); border:2px solid rgba(46,204,113,0.5); color:#2ecc71; }
+    .step-active { background:rgba(212,175,55,0.15); border:2px solid #D4AF37; color:#D4AF37; }
+    .step-pending { background:rgba(255,255,255,0.05); border:2px solid rgba(255,255,255,0.2); color:rgba(255,255,255,0.3); }
+    .step-label { font-size:.7rem; color:rgba(232,234,240,0.5); }
+</style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="header">
+        <div style="font-size:3rem;margin-bottom:10px">📦</div>
+        <div style="font-family:Arial;font-size:1.5rem;font-weight:900;letter-spacing:2px;color:#2ecc71">COMMANDE EXPÉDIÉE !</div>
+        <p style="color:rgba(232,234,240,0.65);font-size:.875rem;margin-top:8px">
+            Bonjour {{ order.user.firstName }}, votre commande est en route !
+        </p>
+    </div>
+    <div class="body">
+        <p style="color:rgba(232,234,240,0.75);font-size:.9rem;line-height:1.7">
+            Votre commande <strong style="color:#D4AF37">{{ order.reference }}</strong>
+            a été expédiée le {{ order.shippedAt ? order.shippedAt|date('d/m/Y à H:i') : 'aujourd\'hui' }}.
+        </p>
+
+        {# Suivi #}
+        <div class="steps">
+            <div class="step">
+                <div class="step-dot step-done">✓</div>
+                <div class="step-label">Confirmée</div>
+            </div>
+            <div class="step">
+                <div class="step-dot step-done">✓</div>
+                <div class="step-label">Préparée</div>
+            </div>
+            <div class="step">
+                <div class="step-dot step-active">🚚</div>
+                <div class="step-label">Expédiée</div>
+            </div>
+            <div class="step">
+                <div class="step-dot step-pending">🏠</div>
+                <div class="step-label">Livrée</div>
+            </div>
+        </div>
+
+        {% if order.trackingNumber %}
+        <div class="tracking-box">
+            <div style="font-size:.75rem;letter-spacing:3px;text-transform:uppercase;color:rgba(46,204,113,0.7);margin-bottom:6px">Numéro de suivi</div>
+            <div style="font-size:1.2rem;font-weight:700;color:#2ecc71;letter-spacing:2px">{{ order.trackingNumber }}</div>
+            {% if order.carrier %}
+            <div style="font-size:.8rem;color:rgba(232,234,240,0.5);margin-top:4px">via {{ order.carrier }}</div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div style="background:rgba(255,255,255,0.04);border-radius:9px;padding:14px;margin:16px 0">
+            <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:2px;color:#D4AF37;margin-bottom:8px">Livraison à</div>
+            <div style="font-size:.875rem;color:rgba(232,234,240,0.75);line-height:1.8">
+                {{ order.shippingFirstName }} {{ order.shippingLastName }}<br>
+                {{ order.shippingAddress }}<br>
+                {{ order.shippingPostalCode }} {{ order.shippingCity }}, {{ order.shippingCountry }}
+            </div>
+        </div>
+
+        <div style="text-align:center">
+            <a href="{{ app_url ?? 'http://localhost:8000' }}/commande/suivi/{{ order.reference }}" class="cta-btn">
+                Suivre ma commande →
+            </a>
+        </div>
+    </div>
+    <div class="footer">
+        <p style="color:rgba(232,234,240,0.3);font-size:.75rem;margin:0">
+            © {{ "now"|date("Y") }} VITRINE-MAILLOTS · contact@vitrine-maillots.fr
+        </p>
+    </div>
+</div>
+</body>
+</html>

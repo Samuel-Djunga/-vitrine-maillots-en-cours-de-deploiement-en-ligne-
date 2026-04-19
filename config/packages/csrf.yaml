@@ -1,0 +1,5 @@
+# Keep standard Symfony CSRF behavior for form_login and regular forms.
+framework:
+    form:
+        csrf_protection:
+            token_id: submit

@@ -1,0 +1,81 @@
+{# templates/emails/welcome.html.twig #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+    body { margin:0; padding:0; background:#07090d; font-family:'Segoe UI',Arial,sans-serif; color:#e8eaf0; }
+    .wrapper { max-width:600px; margin:0 auto; padding:30px 20px; }
+    .header { background:linear-gradient(135deg,#0f141c,#1e2836); border-radius:14px 14px 0 0; border:1px solid rgba(212,175,55,0.2); border-bottom:none; padding:40px 30px; text-align:center; }
+    .logo { font-family:Arial; font-size:2rem; font-weight:900; letter-spacing:3px; color:#D4AF37; }
+    .hero-img { font-size:4rem; margin:16px 0; }
+    .body { background:#161e2a; border:1px solid rgba(212,175,55,0.15); border-top:none; border-bottom:none; padding:30px; }
+    .cta-btn { display:inline-block; background:linear-gradient(135deg,#D4AF37,#9A7C1A); color:#07090d; text-decoration:none; padding:14px 36px; border-radius:9px; font-weight:800; font-size:.95rem; letter-spacing:2px; text-transform:uppercase; margin:20px 0; }
+    .feature { display:flex; align-items:flex-start; gap:14px; padding:14px 0; border-bottom:1px solid rgba(255,255,255,0.06); }
+    .feature-icon { font-size:1.4rem; min-width:32px; text-align:center; }
+    .feature-title { font-weight:700; font-size:.9rem; margin-bottom:3px; color:#e8eaf0; }
+    .feature-desc { font-size:.8rem; color:rgba(232,234,240,0.55); }
+    .footer { background:#0f141c; border:1px solid rgba(212,175,55,0.1); border-top:none; border-radius:0 0 14px 14px; padding:20px 30px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="header">
+        <div class="logo">⚽ VITRINE-MAILLOTS</div>
+        <div class="hero-img">🎽</div>
+        <h1 style="font-size:1.6rem;margin:0;color:#fff">Bienvenue, {{ user.firstName }} !</h1>
+        <p style="color:rgba(232,234,240,0.65);font-size:.9rem;margin-top:8px">
+            Votre compte a été créé avec succès.
+        </p>
+    </div>
+    <div class="body">
+        <p style="line-height:1.75;font-size:.9rem;color:rgba(232,234,240,0.75)">
+            Vous rejoignez la communauté VITRINE-MAILLOTS — la référence pour les maillots officiels
+            des meilleurs clubs et nations européens.
+        </p>
+
+        <div style="margin:24px 0">
+            <div class="feature">
+                <div class="feature-icon">🏆</div>
+                <div>
+                    <div class="feature-title">Maillots 100% officiels</div>
+                    <div class="feature-desc">10 clubs européens · 5 nations · Collection 2025/26</div>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🚚</div>
+                <div>
+                    <div class="feature-title">Livraison rapide</div>
+                    <div class="feature-desc">Gratuite dès 80€ · Express 24-48h disponible</div>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔒</div>
+                <div>
+                    <div class="feature-title">Paiement sécurisé</div>
+                    <div class="feature-desc">Stripe · 3D Secure · SSL</div>
+                </div>
+            </div>
+            <div class="feature" style="border-bottom:none">
+                <div class="feature-icon">↩️</div>
+                <div>
+                    <div class="feature-title">Retours gratuits</div>
+                    <div class="feature-desc">30 jours sans condition</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align:center">
+            <a href="{{ app_url ?? 'http://localhost:8000' }}" class="cta-btn">
+                Découvrir la boutique →
+            </a>
+        </div>
+    </div>
+    <div class="footer">
+        <p style="color:rgba(232,234,240,0.35);font-size:.78rem;margin:0">
+            © {{ "now"|date("Y") }} VITRINE-MAILLOTS · contact@vitrine-maillots.fr
+        </p>
+    </div>
+</div>
+</body>
+</html>

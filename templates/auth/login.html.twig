@@ -1,0 +1,112 @@
+{# templates/auth/login.html.twig #}
+{% extends 'base.html.twig' %}
+{% block title %}Connexion — VITRINE-MAILLOTS{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+@media (max-width: 480px) {
+    .auth-card-inner { padding: 1.25rem 1rem !important; }
+    .auth-top { margin-bottom: .75rem !important; }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div style="min-height:100vh; display:flex; align-items:center; background:radial-gradient(ellipse at 30% 50%, rgba(26,122,46,0.06) 0%, transparent 60%), var(--vm-dark); padding: 2rem 1rem;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+
+                <div class="text-center mb-4 auth-top">
+                    <div class="logo-ball-wrap mx-auto mb-3" style="width:52px;height:52px">
+                        <div class="logo-ball" style="width:52px;height:52px"></div>
+                    </div>
+                    <h1 style="font-family:var(--font-display);font-size:2rem;letter-spacing:2px" class="text-gold">
+                        CONNEXION
+                    </h1>
+                    <p style="color:var(--vm-text-muted);font-size:.875rem">Accédez à votre espace VITRINE-MAILLOTS</p>
+                </div>
+
+                <div class="auth-card-inner" style="background:var(--vm-dark-3);border:1px solid rgba(212,175,55,0.15);border-radius:16px;padding:2rem 2rem">
+
+                    {% if error %}
+                        <div class="alert" style="background:rgba(231,76,60,0.15);border:1px solid rgba(231,76,60,0.35);border-radius:8px;color:#e74c3c;font-size:.875rem;padding:0.75rem 1rem;margin-bottom:1.5rem">
+                            <i class="fas fa-circle-xmark me-2"></i>{{ error.messageKey|trans(error.messageData, 'security') }}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" action="{{ path('app_login') }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                        <div class="mb-3">
+                            <label class="form-label">Adresse e-mail</label>
+                            <div style="position:relative">
+                                <i class="fas fa-envelope" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--vm-gold);font-size:.85rem;z-index:1"></i>
+                                <input type="email" name="email" class="form-control"
+                                       style="padding-left:2.5rem"
+                                       value="{{ last_username }}"
+                                       placeholder="email@exemple.fr"
+                                       autocomplete="email" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Mot de passe</label>
+                            <div style="position:relative">
+                                <i class="fas fa-lock" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--vm-gold);font-size:.85rem;z-index:1"></i>
+                                <input type="password" name="password" class="form-control password-toggle-input"
+                                       style="padding-left:2.5rem;padding-right:2.5rem"
+                                       placeholder="••••••••"
+                                       autocomplete="current-password" required>
+                                <button type="button" class="password-toggle-btn" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--vm-gold);font-size:.85rem;z-index:2;padding:0">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="_remember_me" id="rememberMe">
+                                <label class="form-check-label" for="rememberMe"
+                                       style="font-size:.82rem;color:var(--vm-text-muted);font-family:var(--font-body)">
+                                    Se souvenir de moi
+                                </label>
+                            </div>
+                            <a href="#" style="font-size:.82rem;color:var(--vm-gold);text-decoration:none">Mot de passe oublié ?</a>
+                        </div>
+
+                        <button type="submit" class="btn-vm-gold w-100 justify-content-center" style="font-size:1rem;padding:.85rem">
+                            <i class="fas fa-right-to-bracket"></i>
+                            Se connecter
+                        </button>
+                    </form>
+
+                    <div style="text-align:center;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.07)">
+                        <span style="color:var(--vm-text-muted);font-size:.875rem">Pas encore de compte ?</span>
+                        <a href="{{ path('app_register') }}" style="color:var(--vm-gold);text-decoration:none;font-weight:600;margin-left:6px;font-family:var(--font-heading)">
+                            Créer un compte
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.querySelectorAll('.password-toggle-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var input = this.closest('div').querySelector('.password-toggle-input');
+        var icon = this.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    });
+});
+</script>
+{% endblock %}

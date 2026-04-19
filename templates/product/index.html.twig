@@ -1,0 +1,394 @@
+{# templates/product/index.html.twig #}
+{% extends 'base.html.twig' %}
+{% block title %}Boutique — VITRINE-MAILLOTS{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+
+    {# En-tête #}
+    <div class="mb-5">
+        <div class="section-eyebrow">Notre sélection</div>
+        <h1 class="section-title" style="font-size:clamp(2rem,5vw,3.5rem)">
+            {% if search %}
+                RÉSULTATS : "{{ search }}"
+            {% elseif type == 'maillots' %}
+                MAILLOTS OFFICIELS
+            {% elseif type == 'shorts' %}
+                SHORTS OFFICIELS
+            {% elseif type == 'accessoires' %}
+                ACCESSOIRES
+            {% else %}
+                TOUTE LA BOUTIQUE
+            {% endif %}
+        </h1>
+        <div class="section-divider left"></div>
+        <p class="eye-help-note">Cliquez sur l'icône oeil pour voir le détail.</p>
+        <p style="font-family:var(--font-heading);font-size:.875rem;color:var(--vm-text-muted)">
+            <span style="color:var(--vm-gold);font-weight:700">{{ products|length }}</span>
+            produit{{ products|length > 1 ? 's' : '' }}
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        {# ── Sidebar filtres ── #}
+        <div class="col-12 col-lg-3">
+
+            {# Bouton toggle — visible uniquement sur mobile #}
+            <button class="filter-toggle-btn d-flex d-lg-none btn-vm-outline w-100 justify-content-between align-items-center mb-3"
+                    type="button" id="filterToggleBtn" aria-expanded="false" aria-controls="filterSidebarInner">
+                <span><i class="fas fa-sliders me-2"></i>Filtres &amp; catégories</span>
+                <i class="fas fa-chevron-down" id="filterToggleIcon" style="transition:transform .25s"></i>
+            </button>
+
+            <div class="filter-sidebar-inner" id="filterSidebarInner"
+                 style="background:var(--vm-dark-3);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:1.5rem;position:sticky;top:90px">
+
+                {# Recherche #}
+                <form method="get" action="{{ path('app_shop') }}" class="mb-4">
+                    <label style="font-family:var(--font-heading);font-weight:700;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--vm-gold);margin-bottom:.5rem;display:block">Recherche</label>
+                    <div style="position:relative">
+                        <input type="text" name="q" value="{{ search }}" placeholder="Rechercher…"
+                               class="form-control" style="padding-right:2.5rem">
+                        <button type="submit" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--vm-gold);cursor:pointer">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </form>
+
+                {# Filtres par type #}
+                <div class="mb-4">
+                    <div style="font-family:var(--font-heading);font-weight:700;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--vm-gold);margin-bottom:.75rem">Types</div>
+                    {% for filterType, filterLabel in {
+                        '': 'Tout voir',
+                        'maillots': 'Maillots',
+                        'shorts': 'Shorts',
+                        'accessoires': 'Accessoires'
+                    } %}
+                    <a href="{{ path('app_shop', filterType ? {type: filterType} : {}) }}"
+                       style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;text-decoration:none;font-family:var(--font-heading);font-size:.875rem;font-weight:600;color:{{ type == filterType ? 'var(--vm-gold)' : 'var(--vm-text-muted)' }};background:{{ type == filterType ? 'rgba(212,175,55,0.1)' : 'transparent' }};transition:all .2s;margin-bottom:3px"
+                       onmouseover="this.style.background='rgba(212,175,55,0.08)';this.style.color='var(--vm-gold)'"
+                       onmouseout="this.style.background='{{ type == filterType ? 'rgba(212,175,55,0.1)' : 'transparent' }}';this.style.color='{{ type == filterType ? 'var(--vm-gold)' : 'var(--vm-text-muted)' }}'">
+                        {% if type == filterType %}<i class="fas fa-chevron-right" style="font-size:.65rem;color:var(--vm-gold)"></i>{% endif %}
+                        {{ filterLabel }}
+                    </a>
+                    {% endfor %}
+                </div>
+
+                {# Catégories #}
+                <div class="mb-4">
+                    <div style="font-family:var(--font-heading);font-weight:700;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--vm-gold);margin-bottom:.75rem">Catégories</div>
+                    {% for cat in categories %}
+                    <a href="{{ path('app_category', {slug: cat.slug}) }}"
+                       style="display:block;padding:5px 10px;border-radius:6px;text-decoration:none;font-family:var(--font-heading);font-size:.83rem;color:var(--vm-text-muted);transition:all .2s;margin-bottom:2px"
+                       onmouseover="this.style.color='var(--vm-gold)';this.style.background='rgba(212,175,55,0.07)'"
+                       onmouseout="this.style.color='var(--vm-text-muted)';this.style.background='transparent'">
+                        <i class="fas fa-chevron-right me-2" style="font-size:.55rem;opacity:.5"></i>{{ cat.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+
+                {# Retour accueil #}
+                <a href="{{ path('app_home') }}" class="btn-vm-outline w-100 justify-content-center" style="font-size:.8rem;padding:.5rem">
+                    <i class="fas fa-house"></i> Accueil
+                </a>
+            </div>
+        </div>
+
+        {# ── Grille produits ── #}
+        <div class="col-12 col-lg-9">
+            {% if products is empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-magnifying-glass" style="font-size:4rem;color:rgba(212,175,55,0.15);display:block;margin-bottom:1.5rem"></i>
+                <h2 style="font-family:var(--font-heading);font-size:1.2rem;color:var(--vm-text-muted);margin-bottom:1rem">Aucun produit trouvé</h2>
+                {% if search %}
+                <p style="color:var(--vm-text-muted);font-size:.875rem">Aucun résultat pour "{{ search }}"</p>
+                {% endif %}
+                <a href="{{ path('app_shop') }}" class="btn-vm-gold mt-3">Voir tous les produits</a>
+            </div>
+            {% else %}
+            <div class="row g-3">
+                {% for product in products %}
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="product-card product-card--shop">
+                        <div class="product-card-img-wrap">
+                            {% if product.image %}
+                                <img src="{{ asset(product.image) }}" alt="{{ product.name }}"
+                                     class="product-card-img" loading="lazy">
+                            {% else %}
+                                <div class="product-card-placeholder" style="height:200px">
+                                    <svg width="75%" viewBox="0 0 120 140" fill="none">
+                                        <path d="M22 22 L2 52 L28 58 L28 122 L92 122 L92 58 L118 52 L98 22 L74 36 Q60 46 46 36 Z"
+                                              fill="{{ product.colors[0]|default('#D4AF37') }}22"
+                                              stroke="{{ product.colors[0]|default('#D4AF37') }}66"
+                                              stroke-width="2"/>
+                                    </svg>
+                                </div>
+                            {% endif %}
+                            {% if product.discountPercent %}
+                                <span class="badge-discount">-{{ product.discountPercent }}%</span>
+                            {% elseif product.isFeatured %}
+                                <span class="badge-new">⭐</span>
+                            {% endif %}
+
+                        </div>
+                        <div class="product-card-body product-card-body-compact">
+                            <div class="product-card-price product-card-price-compact">
+                                <span class="price-current">{{ product.price|number_format(2,',',' ') }} €</span>
+                            </div>
+                        </div>
+                        <div class="product-card-footer">
+                            <button class="btn-add-to-cart" onclick="openShopProductModal({{ product.id }}, '{{ product.name|e('js') }}', {{ product.sizes|json_encode }}, {{ product.stock }})">
+                                <i class="fas fa-bag-shopping me-1"></i>Ajouter
+                            </button>
+                            <span class="detail-eye-badge">&#128073; Voir detail</span>
+                            <button type="button" class="btn-view-product" onclick="openShopPreviewModal({{ product.id }}, '{{ product.name|e('js') }}', '{{ (product.description ?? '')|striptags|e('js') }}', '{{ product.image ? asset(product.image)|e('js') : '' }}', '{{ product.price|number_format(2,',',' ') }} €', {{ product.sizes|json_encode }})" title="Visualiser le produit">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{# Modal visualisation/ajout boutique #}
+<div class="modal fade" id="shopSizeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background:var(--vm-dark-3);border:1px solid rgba(212,175,55,0.25);border-radius:14px">
+            <div class="modal-header" style="border-color:rgba(255,255,255,0.08)">
+                <h5 class="modal-title" style="font-family:var(--font-heading);font-weight:700;font-size:1rem;letter-spacing:1px;color:var(--vm-gold)" id="shopModalProductName">Choisir la taille</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p style="color:var(--vm-text-muted);font-size:.875rem;margin-bottom:1rem">Sélectionnez votre taille :</p>
+                <div id="shopModalSizes" class="d-flex flex-wrap gap-2"></div>
+
+                <div class="mt-3 d-flex align-items-center justify-content-between" style="gap:12px">
+                    <span style="font-family:var(--font-heading);font-size:.82rem;letter-spacing:1px;color:var(--vm-text-muted)">Quantité</span>
+                    <div style="display:flex;align-items:center;border:1px solid rgba(255,255,255,0.2);border-radius:8px;overflow:hidden">
+                        <button type="button" id="shopModalQtyMinus" onclick="changeShopModalQty(-1)" style="width:34px;height:34px;background:rgba(255,255,255,0.05);border:none;color:var(--vm-text);font-size:1.1rem">−</button>
+                        <span id="shopModalQtyDisplay" style="width:42px;text-align:center;font-family:var(--font-heading);font-weight:700;color:var(--vm-text)">1</span>
+                        <button type="button" id="shopModalQtyPlus" onclick="changeShopModalQty(1)" style="width:34px;height:34px;background:rgba(255,255,255,0.05);border:none;color:var(--vm-text);font-size:1.1rem">+</button>
+                    </div>
+                </div>
+
+                <div id="shopModalStockInfo" class="mt-2" style="font-size:.78rem;color:var(--vm-text-muted)"></div>
+            </div>
+            <div class="modal-footer" style="border-color:rgba(255,255,255,0.08)">
+                <button type="button" class="btn-vm-gold" id="shopModalAddBtn" onclick="confirmShopAddToCart()" disabled>
+                    <i class="fas fa-bag-shopping"></i> Ajouter au panier
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Modal visualisation produit #}
+<div class="modal fade" id="shopPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="background:var(--vm-dark-3);border:1px solid rgba(212,175,55,0.25);border-radius:14px">
+            <div class="modal-header" style="border-color:rgba(255,255,255,0.08)">
+                <h5 class="modal-title" style="font-family:var(--font-heading);font-weight:700;color:var(--vm-gold)" id="shopPreviewTitle">Produit</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3 align-items-start">
+                    <div class="col-12 col-md-5">
+                        <div style="border-radius:10px;overflow:hidden;background:rgba(255,255,255,0.04)">
+                            <img id="shopPreviewImage" src="" alt="" style="width:100%;height:auto;display:block">
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-7">
+                        <div id="shopPreviewPrice" style="font-family:var(--font-display);font-size:1.6rem;color:var(--vm-gold);margin-bottom:.6rem"></div>
+                        <p id="shopPreviewDesc" style="color:var(--vm-text-muted);line-height:1.55;margin-bottom:1rem"></p>
+                        <div style="font-family:var(--font-heading);font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--vm-gold);margin-bottom:.5rem">Choisir la taille</div>
+                        <div id="shopPreviewSizes" class="d-flex flex-wrap gap-2 mb-3"></div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span style="font-family:var(--font-heading);font-size:.82rem;letter-spacing:1px;color:var(--vm-text-muted)">Quantité</span>
+                            <div style="display:flex;align-items:center;border:1px solid rgba(255,255,255,0.2);border-radius:8px;overflow:hidden">
+                                <button type="button" onclick="shopPreviewQty(-1)" style="width:34px;height:34px;background:rgba(255,255,255,0.05);border:none;color:var(--vm-text);font-size:1.1rem;cursor:pointer">−</button>
+                                <span id="shopPreviewQtyDisplay" style="width:42px;text-align:center;font-family:var(--font-heading);font-weight:700;color:var(--vm-text)">1</span>
+                                <button type="button" onclick="shopPreviewQty(1)" style="width:34px;height:34px;background:rgba(255,255,255,0.05);border:none;color:var(--vm-text);font-size:1.1rem;cursor:pointer">+</button>
+                            </div>
+                        </div>
+                        <button type="button" id="shopPreviewAddBtn" onclick="shopPreviewAddToCart()" class="btn-vm-gold w-100" style="display:flex;align-items:center;justify-content:center;gap:8px" disabled>
+                            <i class="fas fa-bag-shopping"></i> Ajouter au panier
+                        </button>
+                        <div id="shopPreviewSizeHint" style="margin-top:.5rem;font-size:.78rem;color:var(--vm-text-muted)"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+(function () {
+    /* ── Toggle sidebar filtres sur mobile ── */
+    const toggleBtn = document.getElementById('filterToggleBtn');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            const sidebar = document.getElementById('filterSidebarInner');
+            const icon    = document.getElementById('filterToggleIcon');
+            const isOpen  = sidebar.classList.toggle('is-open');
+            this.setAttribute('aria-expanded', isOpen);
+            icon.style.transform = isOpen ? 'rotate(180deg)' : '';
+        });
+    }
+}());
+
+let shopSelectedProductId = null;
+let shopSelectedSize = null;
+let shopSelectedQty = 1;
+let shopSelectedMaxQty = 1;
+
+let _shopPreviewPid = null, _shopPreviewSize = null, _shopPreviewQty = 1;
+
+function openShopPreviewModal(productId, name, description, image, price, sizes) {
+    _shopPreviewPid  = productId;
+    _shopPreviewSize = null;
+    _shopPreviewQty  = 1;
+
+    document.getElementById('shopPreviewTitle').textContent = name || 'Produit';
+    document.getElementById('shopPreviewPrice').textContent = price || '';
+    document.getElementById('shopPreviewDesc').textContent = (description && description.trim()) ? description : 'Aucune description disponible pour ce produit.';
+    document.getElementById('shopPreviewQtyDisplay').textContent = '1';
+
+    const img = document.getElementById('shopPreviewImage');
+    if (image) { img.src = image; img.style.display = 'block'; }
+    else { img.removeAttribute('src'); img.style.display = 'none'; }
+
+    const addBtn    = document.getElementById('shopPreviewAddBtn');
+    const hint      = document.getElementById('shopPreviewSizeHint');
+    const sizesWrap = document.getElementById('shopPreviewSizes');
+    sizesWrap.innerHTML = '';
+
+    if (sizes && sizes.length) {
+        hint.textContent = 'Sélectionnez une taille pour ajouter au panier';
+        addBtn.disabled = true;
+        sizes.forEach((s) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = s;
+            b.style.cssText = 'padding:8px 16px;border-radius:7px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);color:var(--vm-text);font-family:var(--font-heading);font-weight:600;font-size:.82rem;letter-spacing:1px;cursor:pointer;transition:all .2s';
+            b.onclick = () => {
+                sizesWrap.querySelectorAll('button').forEach(x => {
+                    x.style.borderColor = 'rgba(255,255,255,0.2)';
+                    x.style.background  = 'rgba(255,255,255,0.05)';
+                    x.style.color       = 'var(--vm-text)';
+                });
+                b.style.borderColor = 'var(--vm-gold)';
+                b.style.background  = 'rgba(212,175,55,0.15)';
+                b.style.color       = 'var(--vm-gold)';
+                _shopPreviewSize = s;
+                addBtn.disabled  = false;
+                hint.textContent = '';
+            };
+            sizesWrap.appendChild(b);
+        });
+    } else {
+        const noSize = document.createElement('span');
+        noSize.style.cssText = 'font-size:.82rem;color:var(--vm-text-muted)';
+        noSize.textContent = 'Taille unique';
+        sizesWrap.appendChild(noSize);
+        hint.textContent = '';
+        addBtn.disabled = false;
+    }
+
+    new bootstrap.Modal(document.getElementById('shopPreviewModal')).show();
+}
+
+function shopPreviewQty(delta) {
+    _shopPreviewQty = Math.max(1, _shopPreviewQty + delta);
+    document.getElementById('shopPreviewQtyDisplay').textContent = String(_shopPreviewQty);
+}
+
+async function shopPreviewAddToCart() {
+    if (!_shopPreviewPid) return;
+    const btn = document.getElementById('shopPreviewAddBtn');
+    btn.disabled = true;
+    await addToCart(_shopPreviewPid, _shopPreviewQty, _shopPreviewSize);
+    bootstrap.Modal.getInstance(document.getElementById('shopPreviewModal'))?.hide();
+    btn.disabled = false;
+}
+
+function openShopProductModal(id, name, sizes, stock) {
+    shopSelectedProductId = id;
+    shopSelectedSize = null;
+    shopSelectedMaxQty = Math.max(1, Number(stock || 1));
+    shopSelectedQty = (stock || 0) > 0 ? 1 : 0;
+
+    document.getElementById('shopModalProductName').textContent = name;
+    const container = document.getElementById('shopModalSizes');
+    const btn = document.getElementById('shopModalAddBtn');
+    const stockInfo = document.getElementById('shopModalStockInfo');
+    const qtyDisplay = document.getElementById('shopModalQtyDisplay');
+    const qtyMinus = document.getElementById('shopModalQtyMinus');
+    const qtyPlus = document.getElementById('shopModalQtyPlus');
+
+    qtyDisplay.textContent = String(Math.max(1, shopSelectedQty));
+    qtyMinus.disabled = false;
+    qtyPlus.disabled = false;
+
+    if ((stock || 0) <= 0) {
+        stockInfo.textContent = 'Rupture de stock';
+        stockInfo.style.color = '#e74c3c';
+        btn.disabled = true;
+        qtyMinus.disabled = true;
+        qtyPlus.disabled = true;
+    } else {
+        stockInfo.textContent = `Stock disponible: ${stock}`;
+        stockInfo.style.color = 'var(--vm-text-muted)';
+    }
+
+    if (!sizes || sizes.length === 0) {
+        container.innerHTML = '<span style="font-size:.82rem;color:var(--vm-text-muted)">Aucune taille requise</span>';
+        btn.disabled = (stock || 0) <= 0;
+        new bootstrap.Modal(document.getElementById('shopSizeModal')).show();
+        return;
+    }
+
+    btn.disabled = true;
+    container.innerHTML = '';
+    sizes.forEach((s) => {
+        const b = document.createElement('button');
+        b.textContent = s;
+        b.style.cssText = 'padding:8px 16px;border-radius:7px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);color:var(--vm-text);font-family:var(--font-heading);font-weight:600;cursor:pointer;transition:all .2s';
+        b.onclick = () => {
+            document.querySelectorAll('#shopModalSizes button').forEach((x) => {
+                x.style.borderColor = 'rgba(255,255,255,0.2)';
+                x.style.background = 'rgba(255,255,255,0.05)';
+                x.style.color = 'var(--vm-text)';
+            });
+            b.style.borderColor = 'var(--vm-gold)';
+            b.style.background = 'rgba(212,175,55,0.15)';
+            b.style.color = 'var(--vm-gold)';
+            shopSelectedSize = s;
+            btn.disabled = false;
+        };
+        container.appendChild(b);
+    });
+
+    new bootstrap.Modal(document.getElementById('shopSizeModal')).show();
+}
+
+function changeShopModalQty(delta) {
+    if (shopSelectedMaxQty <= 0) return;
+    shopSelectedQty = Math.max(1, Math.min(shopSelectedMaxQty, shopSelectedQty + delta));
+    const qtyDisplay = document.getElementById('shopModalQtyDisplay');
+    if (qtyDisplay) qtyDisplay.textContent = String(shopSelectedQty);
+}
+
+async function confirmShopAddToCart() {
+    await addToCart(shopSelectedProductId, shopSelectedQty, shopSelectedSize);
+    bootstrap.Modal.getInstance(document.getElementById('shopSizeModal'))?.hide();
+}
+</script>
+{% endblock %}

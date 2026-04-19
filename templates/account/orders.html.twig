@@ -1,0 +1,74 @@
+{# templates/account/orders.html.twig #}
+{% extends 'base.html.twig' %}
+{% block title %}Mes commandes — VITRINE-MAILLOTS{% endblock %}
+
+{% block body %}
+<div class="container py-5" style="max-width:900px">
+
+    <div class="mb-5">
+        <div class="section-eyebrow">Espace client</div>
+        <h1 class="section-title" style="font-size:clamp(1.8rem,4vw,2.8rem)">MES COMMANDES</h1>
+        <div class="section-divider left"></div>
+        <div style="margin-top:.9rem">
+            <a href="{{ path('app_account_messages') }}" class="btn-vm-outline" style="padding:.45rem 1rem;font-size:.8rem">
+                <i class="fas fa-inbox"></i> Mes messages
+            </a>
+        </div>
+    </div>
+
+    {% if orders is empty %}
+    <div class="text-center py-5">
+        <i class="fas fa-box-open" style="font-size:4rem;color:rgba(212,175,55,0.15);display:block;margin-bottom:1.5rem"></i>
+        <h2 style="font-family:var(--font-heading);font-size:1.3rem;color:var(--vm-text-muted);margin-bottom:1rem">Aucune commande pour le moment</h2>
+        <a href="{{ path('app_shop') }}" class="btn-vm-gold"><i class="fas fa-bag-shopping"></i> Découvrir la boutique</a>
+    </div>
+    {% else %}
+
+    <div style="display:flex;flex-direction:column;gap:1rem">
+        {% for order in orders %}
+        <div style="background:var(--vm-dark-3);border:1px solid rgba(255,255,255,0.07);border-radius:14px;overflow:hidden;transition:border-color .3s"
+             onmouseover="this.style.borderColor='rgba(212,175,55,0.3)'"
+             onmouseout="this.style.borderColor='rgba(255,255,255,0.07)'">
+
+            {# Header commande #}
+            <div style="padding:1rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;background:rgba(255,255,255,0.02)">
+                <div>
+                    <div style="font-family:var(--font-heading);font-weight:700;font-size:1rem;color:var(--vm-text)">
+                        {{ order.reference }}
+                    </div>
+                    <div style="font-size:.75rem;color:var(--vm-text-muted)">
+                        {{ order.createdAt|date('d/m/Y à H:i') }}
+                    </div>
+                </div>
+                <span class="badge bg-{{ order.statusBadgeClass }} badge-vm ms-auto" style="font-size:.78rem;padding:.4rem .85rem">
+                    {{ order.statusLabel }}
+                </span>
+                <span style="font-family:var(--font-display);font-size:1.3rem;color:var(--vm-gold);letter-spacing:1px">
+                    {{ order.total|number_format(2,',',' ') }} €
+                </span>
+            </div>
+
+            {# Articles résumé #}
+            <div style="padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
+                <div style="font-size:.875rem;color:var(--vm-text-muted)">
+                    {% for item in order.items|slice(0,3) %}
+                        <span style="background:rgba(255,255,255,0.06);border-radius:4px;padding:2px 8px;margin-right:4px;display:inline-block;margin-bottom:3px;font-family:var(--font-heading);font-size:.8rem">
+                            {{ item.productName|slice(0,25) }}{% if item.productName|length > 25 %}…{% endif %}
+                        </span>
+                    {% endfor %}
+                    {% if order.items|length > 3 %}
+                        <span style="color:var(--vm-gold);font-size:.8rem">+{{ order.items|length - 3 }} article(s)</span>
+                    {% endif %}
+                </div>
+                <a href="{{ path('app_order_tracking', {reference: order.reference}) }}"
+                   class="btn-vm-outline" style="padding:.45rem 1.2rem;font-size:.8rem">
+                    <i class="fas fa-location-dot"></i> Suivre
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

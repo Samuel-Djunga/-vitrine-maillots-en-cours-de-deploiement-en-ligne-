@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin - VITRINE-MAILLOTS{% endblock %}
+
+{% block body %}
+<section class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+    <div class="mb-4">
+        <div class="section-eyebrow">Administration</div>
+        <h1 class="section-title">Tableau de bord</h1>
+        <div class="section-divider left"></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="flash-vm">
+                <div class="small text-uppercase mb-1" style="letter-spacing: 1px; color: var(--vm-text-muted);">Utilisateurs</div>
+                <div class="h2 mb-0">{{ stats.users }}</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="flash-vm">
+                <div class="small text-uppercase mb-1" style="letter-spacing: 1px; color: var(--vm-text-muted);">Commandes</div>
+                <div class="h2 mb-0">{{ stats.orders }}</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="flash-vm">
+                <div class="small text-uppercase mb-1" style="letter-spacing: 1px; color: var(--vm-text-muted);">Produits</div>
+                <div class="h2 mb-0">{{ stats.products }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="flash-vm">
+                <h3 class="h5 mb-2">Produits</h3>
+                <p class="mb-3" style="color: var(--vm-text-muted);">Consulter les produits, le stock et l'etat actif.</p>
+                <a href="{{ path('app_admin_products') }}" class="btn-vm-outline small-btn">Ouvrir produits</a>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="flash-vm">
+                <h3 class="h5 mb-2">Commandes</h3>
+                <p class="mb-3" style="color: var(--vm-text-muted);">Suivre le cycle de traitement client.</p>
+                <a href="{{ path('app_admin_orders') }}" class="btn-vm-outline small-btn">Ouvrir commandes</a>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="flash-vm">
+                <h3 class="h5 mb-2">Comptes</h3>
+                <p class="mb-3" style="color: var(--vm-text-muted);">Verifier les roles et les acces.</p>
+                <a href="{{ path('app_admin_users') }}" class="btn-vm-outline small-btn">Ouvrir utilisateurs</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
